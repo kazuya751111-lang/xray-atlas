@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X線撮影ポジショニング・アトラス</title>
+<meta name="theme-color" content="#1c5d88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="X線アトラス">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* Layout: 左に部位インデックス、右に撮影法の詳細（図→プロトコル→手順→評価）。シャウカステン風の寒色ニュートラル */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --ink:#15202a; --muted:#5a6977; --line:#d3dbe2;
+  --accent:#1c5d88; --accent-soft:#e2edf5; --ray:#d0731f;
+  --body:#dfe6ec; --outline:#6b7d8f; --ir:#8b9fb2; --irfill:#f4f7f9; --table:#e7ecf0;
+  --ok:#2f7d55;
+  --display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --text:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e141a; --surface:#16202a; --ink:#e4ebf1; --muted:#92a2b1; --line:#283643;
+    --accent:#6fb3df; --accent-soft:#1b2d3c; --ray:#f0a14e;
+    --body:#334250; --outline:#9db0c2; --ir:#5f7487; --irfill:#1b2631; --table:#1d2833;
+    --ok:#62c08f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e141a; --surface:#16202a; --ink:#e4ebf1; --muted:#92a2b1; --line:#283643;
+  --accent:#6fb3df; --accent-soft:#1b2d3c; --ray:#f0a14e;
+  --body:#334250; --outline:#9db0c2; --ir:#5f7487; --irfill:#1b2631; --table:#1d2833;
+  --ok:#62c08f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.7}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.35}
+
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:var(--display);font-size:18px;letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--muted)}
+.tabs{margin-left:auto;display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:8px;border:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.app{display:grid;grid-template-columns:290px 1fr;height:calc(100% - 63px)}
+.side{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.sidehead{padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.search{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.list{overflow-y:auto;padding:6px 8px 20px;flex:1}
+.grp{font-family:var(--display);font-size:12px;color:var(--muted);padding:12px 10px 4px;letter-spacing:.08em;display:flex;justify-content:space-between}
+.item{display:flex;flex-direction:column;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--bg)}
+.item[aria-current="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
+.item b{font-weight:700;font-size:14px}
+.item span{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.empty{padding:16px;color:var(--muted);font-size:13px}
+
+.main{overflow-y:auto;min-height:0}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 24px 48px;display:flex;flex-direction:column;gap:20px}
+.crumb{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumb .rg{background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:4px;font-weight:700}
+.title h1{font-size:28px}
+.title .en{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.use{margin:4px 0 0;color:var(--muted);max-width:70ch}
+
+.specs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.spec{background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.spec small{font-size:11.5px;color:var(--muted)}
+.spec b{font-family:var(--mono);font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.4}
+.spec b.jp{font-family:var(--text);font-weight:700;font-size:13.5px}
+
+.figs{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.figs.solo{grid-template-columns:1fr}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+figure svg{width:100%;height:auto;display:block}
+.figmain svg{max-height:420px}
+figcaption{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.sw{width:16px;height:10px;border-radius:2px;display:inline-block}
+.sw.f{border:1.5px dashed var(--accent);background:var(--accent-soft)}
+.sw.r{height:3px;background:var(--ray)}
+.sw.i{background:var(--irfill);border:1.5px solid var(--ir)}
+.figtitle{font-family:var(--display);font-size:13px;font-weight:700}
+
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:16px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px}
+.card.cr h2::before{background:var(--ray)}
+.card.ev h2::before{background:var(--ok)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-size:12px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-top:2px}
+.crtext{margin:0;font-weight:700}
+ul.check{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.check li{display:grid;grid-template-columns:20px 1fr;gap:6px}
+ul.check li::before{content:"✓";color:var(--ok);font-weight:700}
+.tip{border-left:4px solid var(--ray);background:var(--surface);border-radius:0 10px 10px 0;padding:12px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tip b{font-family:var(--display);margin-right:8px;color:var(--ray)}
+.pager{display:flex;justify-content:space-between;gap:12px}
+.pager button{flex:1;max-width:48%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;text-align:left;display:flex;flex-direction:column}
+.pager button:last-child{text-align:right;margin-left:auto}
+.pager small{color:var(--muted);font-size:11.5px}
+.pager button:hover{border-color:var(--accent)}
+.note{font-size:12px;color:var(--muted);max-width:90ch}
+
+/* table view */
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--surface);font-family:var(--display);font-size:12px;color:var(--muted);font-weight:700}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rowlink{cursor:pointer}
+tr.rowlink:hover td{background:var(--accent-soft)}
+tr.sep td{background:var(--bg);font-family:var(--display);font-weight:700;color:var(--accent);font-size:12.5px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.gloss div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+.gloss b{font-family:var(--mono);color:var(--accent);margin-right:6px}
+
+/* svg */
+.bd{fill:var(--body);stroke:var(--outline);stroke-width:1.6;stroke-linejoin:round}
+.bdo{fill:var(--outline);stroke:var(--outline);stroke-width:3.2;stroke-linejoin:round}
+.bdi{fill:var(--body);stroke:none}
+.lo{fill:none;stroke:var(--outline);stroke-linecap:round;stroke-linejoin:round}
+.lf{fill:none;stroke:var(--body);stroke-linecap:round;stroke-linejoin:round}
+.ln{fill:none;stroke:var(--outline);stroke-width:1.4;stroke-linecap:round}
+.eye{fill:var(--outline)}
+.mouth{fill:var(--outline);opacity:.8}
+.sk{fill:none;stroke:var(--accent);stroke-width:1.1;opacity:.45}
+.fld{fill:var(--accent);fill-opacity:.09;stroke:var(--accent);stroke-width:1.7;stroke-dasharray:6 4}
+.crm circle{fill:none;stroke:var(--ray);stroke-width:2.2}
+.crm line{stroke:var(--ray);stroke-width:1.8}
+.ray{stroke:var(--ray);stroke-width:2.4;fill:none}
+.rayd{stroke:var(--ray);stroke-width:1.6;fill:none;stroke-dasharray:5 4;opacity:.8}
+.ref{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3;fill:none}
+.refl{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:7 4;fill:none}
+.ahp{fill:var(--ray)}
+.ir{fill:var(--irfill);stroke:var(--ir);stroke-width:1.5}
+.irs{fill:var(--ir);stroke:none}
+.table{fill:var(--table);stroke:var(--line);stroke-width:1}
+.tbl{fill:var(--ir);opacity:.55}
+.tube{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
+.pad{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.dot{fill:var(--ray)}
+.t{font-family:var(--text);font-size:11px;fill:var(--muted)}
+.tb{font-family:var(--text);font-size:12px;font-weight:700;fill:var(--ink)}
+.tr{font-family:var(--text);font-size:12px;font-weight:700;fill:var(--ray)}
+.ta{font-family:var(--text);font-size:11.5px;font-weight:700;fill:var(--accent)}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;height:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .list{max-height:260px}
+  .main{overflow:visible}
+  .figs,.cols{grid-template-columns:1fr}
+  .specs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  .wrap{padding:16px 16px 40px}
+  .title h1{font-size:23px}
+  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .item,.chip,.pager button{transition:background .15s,border-color .15s}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>X線撮影ポジショニング・アトラス</b><span>全身の一般撮影 58手技　撮影条件・体位・中心線・画像評価</span></div>
+  <div class="tabs" role="group" aria-label="表示切替">
+    <button id="tab-detail" aria-pressed="true">撮影法</button>
+    <button id="tab-list" aria-pressed="false">プロトコル一覧表</button>
+  </div>
+</header>
+<div class="app">
+  <aside class="side">
+    <div class="sidehead">
+      <label for="q" class="note" style="margin:0">撮影法を検索</label>
+      <input id="q" class="search" type="search" placeholder="例：Waters、膝、側面、L-spine">
+      <div class="chips" id="chips"></div>
+    </div>
+    <nav class="list" id="list" aria-label="撮影法一覧"></nav>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const REG={head:'頭部',spine:'脊椎',chest:'胸部',abd:'腹部',pelvis:'骨盤・股関節',upper:'上肢',lower:'下肢'};
+const E=[
+/* ---------- 頭部 ---------- */
+{id:'skull-pa',r:'head',n:'頭蓋骨 正面（PA）',en:'Skull PA 0°',use:'頭蓋骨骨折、骨病変、術後評価',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'呼吸停止',
+ pos:['腹臥位または座位。前額部と鼻尖をIRに付ける','正中矢状面（MSP）をIRに垂直、IR中心線に一致させる','眼窩外耳孔線（OML）をIRに垂直にする','両側外耳孔をIRから等距離に保ち、回旋を防ぐ'],
+ cr:'IRに垂直。外後頭隆起から入射し、ナジオンから射出',crit:['錐体上縁が眼窩全体に重なる（0°PA）','眼窩外縁〜頭蓋外側縁の距離が左右等しい','頭蓋冠全体が照射野内'],
+ tip:'錐体上縁を眼窩下1/3に落としたい場合はコールドウェル法（尾側15°）を選択する。',
+ v:{t:'headLat',oml:0,ir:'right',tg:'nasion',ca:0,line:'oml',rel:'OML ⊥ IR'},g:{b:'h',a:0,p:'sit',ty:28}},
+{id:'skull-lat',r:'head',n:'頭蓋骨 側面',en:'Skull Lateral',use:'頭蓋骨骨折、トルコ鞍、頭蓋内石灰化',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'あり',kv:'70',mas:'12–16',br:'呼吸停止',
+ pos:['腹臥位斜位または座位。撮影側の側頭部をIRに付ける','MSPをIRに平行にする','瞳孔間線（IPL）をIRに垂直にする','眼窩下外耳孔線（IOML）をIR横軸に平行にする'],
+ cr:'IRに垂直。外耳孔の2 cm上方（トルコ鞍）',crit:['トルコ鞍・鞍背が回転なく側面','左右の眼窩上壁・下顎枝が重なる','前頭蓋窩底が一本の線'],
+ tip:'下顎枝のずれは回旋、眼窩上壁の上下ずれは傾斜（IPLが垂直でない）を示す。',
+ v:{t:'headFront',mode:'lat'},g:{b:'h',a:0,p:'sit',ty:28}},
+{id:'skull-towne',r:'head',n:'タウン法（後頭骨 AP軸位）',en:'Towne (AP Axial)',use:'後頭骨骨折、大後頭孔、錐体',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'80',mas:'20–25',br:'呼吸停止',
+ pos:['仰臥位。後頭部をIRに付ける','顎を引き、OMLをIRに垂直にする（困難時はIOMLを垂直にし角度を37°へ）','MSPをIR中心線に一致させる','IR上縁を頭頂部に合わせる'],
+ cr:'OMLに対して尾側30°。眉間の約6 cm上方から入射し、外耳孔の高さを通る',crit:['大後頭孔内に鞍背・後床突起が投影','錐体が左右対称','後頭骨全体が描出'],
+ tip:'鞍背が大後頭孔より上に出たら角度不足、環椎後弓と重なったら角度過大。',
+ v:{t:'headLat',oml:0,ir:'left',tg:'eam',ca:30,line:'oml',rel:'OML ⊥ IR'},g:{b:'v',a:30,d:'caudal',p:'supine'}},
+{id:'skull-caldwell',r:'head',n:'コールドウェル法（PA 15°）',en:'Caldwell (PA Axial 15°)',use:'前頭洞・篩骨洞、眼窩周囲骨折',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'呼吸停止',
+ pos:['腹臥位または座位。前額部と鼻尖をIRに付ける','OMLをIRに垂直にする','MSPをIRに垂直にする','副鼻腔目的なら座位・水平X線で撮影'],
+ cr:'尾側15°。ナジオンから射出',crit:['錐体上縁が眼窩の下1/3に投影','上眼窩裂・前頭洞・篩骨洞が明瞭','眼窩外縁〜頭蓋外縁の距離が左右対称'],
+ tip:'座位撮影ではIRを15°傾ける代わりに頭部を前屈させても同じ投影が得られる。',
+ v:{t:'headLat',oml:0,ir:'right',tg:'nasion',ca:15,line:'oml',rel:'OML ⊥ IR'},g:{b:'h',a:15,d:'caudal',p:'sit',ty:28}},
+{id:'sinus-waters',r:'head',n:'ウォータース法（副鼻腔）',en:'Waters (Parietoacanthial)',use:'上顎洞、頬骨・眼窩底骨折（吹き抜け骨折）',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'呼吸停止',
+ pos:['座位または立位で撮影する（液面形成の評価のため）','顎先をIRに付け、OMLをIRに対して37°にする（MMLがIRに垂直）','鼻尖はIRから0.5–1.5 cm離れる','MSPをIRに垂直にする'],
+ cr:'IRに垂直（水平）。アカンチオン（前鼻棘）から射出',crit:['錐体上縁が上顎洞底の直下にある','上顎洞・前頭洞・眼窩底が明瞭','眼窩外縁〜頭蓋外縁の距離が左右等しい'],
+ tip:'開口位で撮影すると蝶形骨洞が口腔を通して描出できる。',
+ v:{t:'headLat',oml:53,ir:'right',tg:'acanthion',ca:0,line:'mml',rel:'MML ⊥ IR（OML 37°）'},g:{b:'h',a:0,p:'sit',ty:28}},
+
+/* ---------- 脊椎 ---------- */
+{id:'cs-ap',r:'spine',n:'頸椎 正面',en:'C-spine AP Axial',use:'頸椎症、外傷（側面と併用）',ir:'20×25 縦（六ツ切）',sid:'100 cm',grid:'あり',kv:'70',mas:'8–10',br:'呼吸停止',
+ pos:['立位または仰臥位。MSPをIR中心線に一致','顎を上げ、上顎切歯下縁と乳様突起先端を結ぶ線をIRに垂直にする','肩を下げ、回旋がないことを確認'],
+ cr:'頭側15–20°。甲状軟骨（C4）に入射',crit:['C3–T2が描出','棘突起が椎体中央に並ぶ','椎間腔が開いている','下顎と後頭骨がC1–2に重なる'],
+ tip:'頸椎前弯が強い患者では角度を20°寄りにする。',
+ v:{t:'front',arms:'down',zoom:[95,0,110,120],field:[132,36,36,34],cr:[150,52]},g:{b:'h',a:15,d:'cranial',p:'stand',ty:46}},
+{id:'cs-lat',r:'spine',n:'頸椎 側面',en:'C-spine Lateral',use:'頸椎外傷、アライメント、後縦靱帯骨化',ir:'20×25 縦（六ツ切）',sid:'150–180 cm',grid:'あり',kv:'75',mas:'10–12',br:'深呼気停止',
+ pos:['立位または座位側面。肩をIRに付ける','MSPをIRに平行にする','顎をわずかに上げ、下顎枝が椎体に重ならないようにする','両手に重りを持たせ肩を下げる（C7まで描出）'],
+ cr:'水平。C4（甲状軟骨の高さ）',crit:['C1–C7、可能ならT1上縁まで','左右の下顎枝・椎間関節が重なる','椎間腔が開いている'],
+ tip:'C7が肩に隠れる場合はスイマー法を追加する。外傷時は頸部を動かさず臥位で水平X線を用いる。',
+ v:{t:'side',arms:'down',zoom:[95,0,110,120],field:[128,24,40,44],cr:[146,48]},g:{b:'h',a:0,p:'stand',ty:46}},
+{id:'cs-obl',r:'spine',n:'頸椎 斜位',en:'C-spine Oblique',use:'椎間孔狭窄（神経根症）',ir:'20×25 縦（六ツ切）',sid:'150 cm',grid:'あり',kv:'70',mas:'10',br:'呼吸停止',
+ pos:['立位。体幹を45°回旋させる','後斜位（RPO/LPO）ではIRと反対側の椎間孔、前斜位ではIR側の椎間孔が描出される','顎を軽く上げ、頭部は体幹と同じ方向に向ける','左右両方を撮影する'],
+ cr:'後斜位は頭側15°、前斜位は尾側15°。C4',crit:['椎間孔が楕円形に開く','C2–T1が描出','下顎が上位頸椎に重ならない'],
+ tip:'図は後斜位（AP斜位）の配置。前斜位では角度の向きが逆になる。',
+ v:{t:'front',arms:'down',zoom:[95,0,110,120],field:[132,34,36,36],cr:[150,52],cap:'体幹45°回旋'},g:{b:'h',a:15,d:'cranial',p:'stand',ty:46}},
+{id:'cs-open',r:'spine',n:'頸椎 開口位（環軸椎）',en:'Open-mouth Odontoid',use:'歯突起骨折、環軸関節',ir:'18×24 縦',sid:'100 cm',grid:'あり',kv:'70',mas:'8–10',br:'呼吸停止',
+ pos:['仰臥位。MSPをIR中心線に一致','最大開口させる','上顎切歯下縁と乳様突起先端を結ぶ線をIRに垂直にする','撮影直前に「アー」と発声させ舌を下げる'],
+ cr:'IRに垂直。開口部の中心',crit:['歯突起・C1外側塊・C2椎体が開口部内','切歯と後頭骨が歯突起に重ならない','外側塊と歯突起の間隙が左右対称'],
+ tip:'切歯が重なれば顎を上げすぎ（伸展不足は逆）。外傷患者では頭位を変えずに角度で補正する。',
+ v:{t:'headFront',mode:'open'},g:{b:'v',a:0,p:'supine'}},
+{id:'ts-ap',r:'spine',n:'胸椎 正面',en:'T-spine AP',use:'圧迫骨折、側弯、腫瘍',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'75–80',mas:'16–25',br:'呼気停止',
+ pos:['仰臥位。膝を立てて胸椎後弯を減らす','MSPを台中心に一致させる','IR上縁を第7頸椎の約5 cm上にする','陰極側を足側に置き（陽極効果）濃度差を補正'],
+ cr:'IRに垂直。T7（胸骨柄上縁と剣状突起の中間）',crit:['C7–L1が描出','棘突起が椎体中央、椎弓根間距離が左右対称','上下位胸椎の濃度差が小さい'],
+ tip:'補償フィルタを使うと上位胸椎の黒つぶれを防げる。',
+ v:{t:'front',lie:1,arms:'down',field:[132,50,36,86],cr:[150,92]},g:{b:'v',a:0,p:'supine'}},
+{id:'ts-lat',r:'spine',n:'胸椎 側面',en:'T-spine Lateral',use:'圧迫骨折、後弯、椎体形態',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'80',mas:'25–40',br:'呼吸停止（呼吸法も可）',
+ pos:['側臥位（左側臥位が一般的）。両腕を前方へ90°挙上','膝を曲げ、骨盤の回旋を防ぐ','腰部に補助具を入れ脊柱を台と平行にする','背側に鉛板を置き散乱線を抑える'],
+ cr:'IRに垂直（脊柱が平行でなければ頭側10–15°）。T7、背面から中腋窩線の中間',crit:['T3–L1が側面で描出','椎間腔・椎間孔が開く','後部肋骨が重なる'],
+ tip:'低mA・長時間（2–3秒）の呼吸法で肋骨と肺紋理をぼかすと椎体が見やすい。',
+ v:{t:'side',lie:1,arms:'fwd',field:[124,52,44,84],cr:[146,92]},g:{b:'v',a:0,p:'lat'}},
+{id:'ls-ap',r:'spine',n:'腰椎 正面',en:'L-spine AP',use:'腰痛、圧迫骨折、側弯、変性',ir:'30×40 縦',sid:'100 cm',grid:'あり',kv:'80',mas:'20–30',br:'呼気停止',
+ pos:['仰臥位。膝を曲げて足底を台に付け、腰椎前弯を減らす','MSPを台中心に一致させる','左右のASISを台から等距離にし骨盤の回旋を防ぐ'],
+ cr:'IRに垂直。腸骨稜の高さ（L4）、またはL3（肋骨下縁の3–4 cm下）',crit:['T12–仙骨上部','棘突起が椎体中央','椎間腔が開く','腸腰筋陰影が見える'],
+ tip:'PA（腹臥位）にすると椎間腔がX線の発散に沿い、開きやすくなる。',
+ v:{t:'front',lie:1,arms:'down',field:[126,104,48,72],cr:[150,138]},g:{b:'v',a:0,p:'supine'}},
+{id:'ls-lat',r:'spine',n:'腰椎 側面',en:'L-spine Lateral',use:'すべり症、椎間腔、圧迫骨折',ir:'30×40 縦',sid:'100 cm',grid:'あり',kv:'85–90',mas:'40–60',br:'呼気停止',
+ pos:['側臥位。股関節・膝関節を屈曲','腰部の下に補助具を入れ脊柱を台と平行にする','両腕を前方へ','背側に鉛板を置く'],
+ cr:'IRに垂直（骨盤の広い女性・肩幅の広い男性では尾側5–8°が必要なことあり）。L3（腸骨稜の約4 cm上）',crit:['T12–S1','椎体後縁が一本の線','椎間孔が開く','L5/S1椎間腔が描出'],
+ tip:'L5/S1が見えにくい場合は、腸骨稜下4 cm・ASIS後方5 cmを中心に追加撮影する。',
+ v:{t:'side',lie:1,arms:'fwd',field:[122,100,48,72],cr:[146,134]},g:{b:'v',a:0,p:'lat'}},
+{id:'ls-obl',r:'spine',n:'腰椎 斜位',en:'L-spine Oblique',use:'腰椎分離症、椎間関節',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'80',mas:'25–35',br:'呼気停止',
+ pos:['仰臥位から45°の後斜位にする（RPOで右側、IR側の椎間関節が描出）','背部に補助具を入れ体位を保持','膝を軽く曲げる','左右両方を撮影する'],
+ cr:'IRに垂直。L3（腸骨稜の約4 cm上、正中から挙上側へ5 cm）',crit:['「スコッチテリア」像が描出','椎間関節が開く','関節突起間部（犬の首）が明瞭'],
+ tip:'上位腰椎は50°、下位腰椎は30°寄りで椎間関節が開きやすい。',
+ v:{t:'front',lie:1,arms:'down',field:[126,104,48,72],cr:[142,136],cap:'体幹45°後斜位'},g:{b:'v',a:0,p:'supine'}},
+{id:'sacrum-ap',r:'spine',n:'仙骨 正面',en:'Sacrum AP Axial',use:'仙骨骨折、仙骨孔',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'80',mas:'25',br:'呼気停止',
+ pos:['仰臥位。下肢伸展','MSPを台中心に一致','撮影前に排尿・排便を済ませる'],
+ cr:'頭側15°。恥骨結合の約5 cm上方',crit:['仙骨が短縮なく描出','仙骨孔が左右対称','恥骨結合と重ならない'],
+ tip:'女性では骨盤傾斜が強く、20°近い角度が必要なことがある。',
+ v:{t:'front',lie:1,arms:'down',field:[130,138,40,36],cr:[150,154]},g:{b:'v',a:15,d:'cranial',p:'supine'}},
+{id:'coccyx-ap',r:'spine',n:'尾骨 正面',en:'Coccyx AP Axial',use:'尾骨骨折・脱臼',ir:'18×24 縦',sid:'100 cm',grid:'あり',kv:'75',mas:'20',br:'呼気停止',
+ pos:['仰臥位。下肢伸展','MSPを台中心に一致','撮影前に排尿させる'],
+ cr:'尾側10°。恥骨結合の約5 cm上方',crit:['尾骨が恥骨結合と重ならない','尾骨が伸長されず描出'],
+ tip:'仙骨と尾骨を同時に撮る場合は角度をつけずに中間点を中心にする。',
+ v:{t:'front',lie:1,arms:'down',field:[136,150,28,24],cr:[150,162]},g:{b:'v',a:10,d:'caudal',p:'supine'}},
+{id:'whole-spine',r:'spine',n:'全脊柱 正面（立位）',en:'Whole Spine PA (Scoliosis)',use:'側弯症のCobb角計測、経過観察',ir:'長尺IR 35×91–129（またはスティッチング）',sid:'180–250 cm',grid:'あり',kv:'85–90',mas:'AEC',br:'吸気停止',
+ pos:['立位PA（乳腺・甲状腺の被ばく低減）','両足を肩幅に開き、膝を伸展','外耳孔〜大腿骨頭（腸骨稜を含む）を照射野に入れる','補償フィルタで頸胸椎の濃度を調整'],
+ cr:'水平。長尺IRの中心（T10付近）',crit:['C7（またはC1）〜仙骨、腸骨稜（Risser徴候）','脊柱全体が一連の画像','骨盤・肩の回旋がない'],
+ tip:'経過観察では毎回同じ体位・SIDで撮影し、計測の再現性を確保する。',
+ v:{t:'front',arms:'down',field:[112,8,76,170],cr:[150,94]},g:{b:'h',a:0,p:'stand',ty:76}},
+
+/* ---------- 胸部 ---------- */
+{id:'chest-pa',r:'chest',n:'胸部 正面 PA（立位）',en:'Chest PA (Erect)',use:'肺炎・腫瘤・心拡大・胸水・気胸などのスクリーニング',ir:'35×43 縦（半切）',sid:'180–200 cm',grid:'あり（10:1–12:1）',kv:'120–130',mas:'2–4（AEC）',br:'深吸気停止',
+ pos:['立位。前胸部をIRに付ける','顎を上げ、IR上縁を肩の約5 cm上にする','手背を腰に当て、肘と肩を前方に回して肩甲骨を肺野外へ出す','MSPをIR中心線に一致させ、回旋をなくす'],
+ cr:'水平。T7（肩甲骨下角の高さ）',crit:['肺尖〜肋骨横隔膜角が照射野内','鎖骨内側端と棘突起の距離が左右等しい','肩甲骨が肺野外','吸気十分（後部第10肋骨が横隔膜上）','心陰影越しに椎体・肺血管が透見できる'],
+ tip:'2回深呼吸させた後の吸気で停止すると安定する。大角（35×35）を使う施設では横長の体型に合わせて選択。',
+ v:{t:'front',arms:'akimbo',field:[108,46,84,92],cr:[150,92]},g:{b:'h',a:0,p:'stand',ty:76}},
+{id:'chest-lat',r:'chest',n:'胸部 側面（立位）',en:'Chest Lateral (Erect)',use:'正面で重なる病変の局在、少量胸水',ir:'35×43 縦（半切）',sid:'180–200 cm',grid:'あり',kv:'120–130',mas:'4–8（AEC）',br:'深吸気停止',
+ pos:['左側面をIRに付ける（心陰影の拡大を抑える）','両腕を頭上に挙上し、肘を抱える','MSPをIRに平行、冠状面をIRに垂直','肺尖〜横隔膜、前後胸壁を含める'],
+ cr:'水平。T7の高さで中腋窩線',crit:['左右の後部肋骨がほぼ重なる','胸骨が側面像','上腕が肺尖に重ならない','後方の肋骨横隔膜角が描出'],
+ tip:'左右肋骨のずれが1 cm以上なら回旋。拡大率の差で後部肋骨はわずかにずれるのが正常。',
+ v:{t:'side',arms:'up',field:[120,46,64,94],cr:[152,92]},g:{b:'h',a:0,p:'stand',ty:76}},
+{id:'chest-ap',r:'chest',n:'胸部 正面 AP（臥位・ポータブル）',en:'Chest AP Supine / Portable',use:'ICU・病棟でのライン/チューブ位置確認、重症患者',ir:'35×43 / 35×35',sid:'100–120 cm（可能な限り長く）',grid:'任意',kv:'85–100',mas:'2–4',br:'吸気停止',
+ pos:['仰臥位または半座位（可能な限り上体を起こす）','IRを背部に入れ、上縁を肩の約5 cm上にする','回旋を補正し、腕を体幹から離す','ライン・チューブ・心電図電極を照射野外へ寄せる'],
+ cr:'IRに垂直（半座位は鎖骨が肺尖に重ならないよう尾側5°程度）。T7（胸骨角の7–8 cm下）',crit:['撮影体位（AP・臥位/座位）を画像に明記','回旋がない','気管チューブ先端・CVカテーテル位置が判定できる'],
+ tip:'AP撮影では心陰影が拡大されるため、PAと心胸郭比を単純比較しない。グリッド使用時は斜入によるカットオフに注意。',
+ v:{t:'front',lie:1,arms:'down',field:[108,46,84,92],cr:[150,92]},g:{b:'v',a:0,p:'supine'}},
+{id:'chest-decub',r:'chest',n:'胸部 側臥位正面（デクビタス）',en:'Chest Lateral Decubitus',use:'少量胸水・気胸の検出',ir:'35×43 横',sid:'150–180 cm',grid:'あり',kv:'110–120',mas:'3–5',br:'深吸気停止',
+ pos:['胸水疑いは患側を下、気胸疑いは健側を下にした側臥位','体の下に補助台を入れ、下側の胸壁まで描出','両腕を頭上に挙上','体位変換後5分以上待ち、液体・気体を移動させる'],
+ cr:'水平。T7',crit:['上下の側胸壁が照射野内','左右と上側を示すマーカーがある','液面（鏡面像）が判定できる'],
+ tip:'図は足側から見た配置。X線は水平に、背面または前面のIRへ入射する。',
+ v:{t:'front',lie:1,arms:'up',field:[106,46,88,94],cr:[150,92],cap:'側臥位を正面方向から見た図'},g:{b:'h',a:0,p:'decub'}},
+{id:'ribs',r:'chest',n:'肋骨 斜位',en:'Ribs Oblique',use:'肋骨骨折（腋窩部）',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'70–80',mas:'10–20',br:'横隔膜上：深吸気／下：呼気',
+ pos:['疼痛部位がIR側になる体位を選ぶ（背側・腋窩部は後斜位、前方は前斜位）','体幹を45°回旋させ、腋窩部の肋骨を伸長させる','疼痛部位に鉛マーカーを置く','横隔膜上は吸気、横隔膜下は呼気で撮影'],
+ cr:'IRに垂直。上部肋骨はT7、下部肋骨はT10（正中と側胸壁の中間）',crit:['腋窩部の肋骨が重なりなく描出','横隔膜上撮影では第1–10肋骨が描出'],
+ tip:'気胸・血胸の合併を見逃さないよう、胸部正面を必ず併せて撮影する。',
+ v:{t:'front',arms:'akimbo',field:[104,48,52,90],cr:[128,92],cap:'患側へ45°斜位'},g:{b:'h',a:0,p:'stand',ty:76}},
+
+/* ---------- 腹部 ---------- */
+{id:'abd-supine',r:'abd',n:'腹部 臥位（KUB）',en:'Abdomen AP Supine (KUB)',use:'腸閉塞、尿路結石、異物、ガス像',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'75–80',mas:'20–30',br:'呼気停止',
+ pos:['仰臥位。MSPを台中心に一致','腕は体側または胸の上','膝下に枕を入れて腰部の負担を軽減','IR下縁を恥骨結合下縁に合わせる'],
+ cr:'IRに垂直。腸骨稜の高さ（L4）',crit:['腎上極〜恥骨結合が描出','腸腰筋・腎陰影が見える','腸骨翼が左右対称（回旋なし）','体動によるぶれがない'],
+ tip:'体格が大きく1枚に収まらない場合は上下2枚（または横向き2枚）に分ける。',
+ v:{t:'front',lie:1,arms:'down',field:[110,96,80,82],cr:[150,138]},g:{b:'v',a:0,p:'supine'}},
+{id:'abd-erect',r:'abd',n:'腹部 立位',en:'Abdomen AP Erect',use:'消化管穿孔（遊離ガス）、ニボー',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'80',mas:'25–35',br:'呼気停止',
+ pos:['立位。背面をIRに付ける','撮影前に5–10分立位を保持し、遊離ガスを横隔膜下に集める','IR上縁を腋窩付近にし、横隔膜を必ず含める'],
+ cr:'水平。腸骨稜の約5 cm上方（L2–3）',crit:['両側横隔膜が描出','横隔膜下の遊離ガスが判定できる','鏡面像（ニボー）が判定できる'],
+ tip:'少量の遊離ガスは胸部立位正面のほうが検出しやすい。',
+ v:{t:'front',arms:'down',field:[110,62,80,98],cr:[150,118]},g:{b:'h',a:0,p:'stand',ty:86}},
+{id:'abd-decub',r:'abd',n:'腹部 左側臥位正面（デクビタス）',en:'Abdomen Left Lateral Decubitus',use:'立位不可患者の遊離ガス検出',ir:'35×43 横',sid:'100 cm',grid:'あり',kv:'80',mas:'25',br:'呼気停止',
+ pos:['左側臥位（右側が上）で遊離ガスを肝臓外側に集める','5–10分体位を保持','両腕を頭上に挙上','水平X線で背面のIRへ入射'],
+ cr:'水平。腸骨稜の2–5 cm上方',crit:['右側腹壁と横隔膜が照射野内','肝臓外側のガスが判定できる','左右・上側マーカーがある'],
+ tip:'右側が上なのは、胃泡と遊離ガスを区別するため。',
+ v:{t:'front',lie:1,arms:'up',field:[108,64,84,100],cr:[150,120],cap:'左側臥位を正面方向から見た図'},g:{b:'h',a:0,p:'decub'}},
+
+/* ---------- 骨盤・股関節 ---------- */
+{id:'pelvis-ap',r:'pelvis',n:'骨盤 正面',en:'Pelvis AP',use:'骨盤骨折、変形性股関節症、人工関節',ir:'35×43 横（半切）',sid:'100 cm',grid:'あり',kv:'75–80',mas:'20–30',br:'呼気停止',
+ pos:['仰臥位。MSPを台中心に一致','両下肢を15°内旋させ、大腿骨頸部を伸長する','左右のASISを台から等距離にする','外傷時は下肢を動かさない'],
+ cr:'IRに垂直。ASISと恥骨結合の中間（恥骨結合の約5 cm上）',crit:['腸骨稜〜小転子','閉鎖孔が左右対称','大腿骨頸部が短縮なく描出','小転子がほとんど見えない（内旋十分）'],
+ tip:'両母趾を付けてテープで固定すると内旋を保持しやすい。',
+ v:{t:'front',lie:1,arms:'down',field:[106,128,88,54],cr:[150,156]},g:{b:'v',a:0,p:'supine'}},
+{id:'hip-ap',r:'pelvis',n:'股関節 正面',en:'Hip AP',use:'大腿骨頸部骨折、臼蓋形成',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'呼気停止',
+ pos:['仰臥位。患側下肢を15–20°内旋','大腿骨頸部をIR中心線に合わせる','反対側の骨盤を補助具で支え、回旋を防ぐ'],
+ cr:'IRに垂直。大腿骨頸部（ASISの約4 cm内側・8 cm下方）',crit:['寛骨臼・大腿骨頭・頸部・大転子・近位大腿骨','頸部が伸長される','小転子がわずかに見える程度'],
+ tip:'骨折疑いで内旋できない場合は、そのままの肢位で撮影し所見を残す。',
+ v:{t:'front',lie:1,arms:'down',zoom:[92,118,116,104],field:[110,138,44,48],cr:[133,158]},g:{b:'v',a:0,p:'supine'}},
+{id:'hip-frog',r:'pelvis',n:'股関節 ラウエンシュタイン法',en:'Hip Lauenstein / Frog-leg',use:'大腿骨頭すべり症、ペルテス病、大腿骨頭壊死',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'呼気停止',
+ pos:['仰臥位。患側の膝を屈曲','股関節を屈曲・外転させ、大腿を台から約45°にする','足底を健側の膝の内側に付ける（両側法は両足底を合わせる）','骨盤が回旋しないよう保持'],
+ cr:'IRに垂直。大腿骨頸部',crit:['大腿骨頭・頸部が側面像','大転子と頸部の重なりが少ない','両側法では左右対称'],
+ tip:'外傷・大腿骨頸部骨折の疑いでは禁忌。軸位（クロステーブル）を選択する。',
+ v:{t:'front',lie:1,arms:'down',legs:'frog',field:[100,130,100,56],cr:[150,156]},g:{b:'v',a:0,p:'supine'}},
+
+/* ---------- 上肢 ---------- */
+{id:'shoulder-ap',r:'upper',n:'肩関節 正面',en:'Shoulder AP / Grashey',use:'脱臼、骨折、石灰沈着性腱板炎',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'あり',kv:'70',mas:'10–12',br:'呼吸停止',
+ pos:['立位または仰臥位。患側の肩をIR中心に合わせる','関節裂隙を見るGrashey法では患側へ35–45°回旋させ、肩甲骨面をIRに平行にする','上腕は目的に応じて外旋（大結節）・内旋（小結節）・中間位を選ぶ'],
+ cr:'IRに垂直。烏口突起の2 cm下方',crit:['肩甲上腕関節の裂隙が開く（Grashey法）','鎖骨外側・肩峰・上腕骨近位が描出','外旋位では大結節が側面'],
+ tip:'脱臼疑いでは上腕を動かさず、スカプラYを追加する。',
+ v:{t:'front',arms:'down',zoom:[78,22,120,120],field:[92,42,50,52],cr:[116,68]},g:{b:'h',a:0,p:'stand',ty:50}},
+{id:'shoulder-y',r:'upper',n:'肩関節 スカプラY',en:'Scapular Y View',use:'肩関節脱臼の方向、肩甲骨骨折',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16',br:'呼吸停止',
+ pos:['立位。患側の肩をIRに付け、前斜位45–60°にする','肩甲骨体部をIRに垂直にする','腕は体側に自然に下ろす'],
+ cr:'水平。肩甲上腕関節（肩峰の約5 cm下）',crit:['肩甲骨体部・肩峰・烏口突起がY字に描出','上腕骨頭がYの交点（正常）に重なる','肩甲骨体部が肋骨と重ならない'],
+ tip:'骨頭がYの前方（烏口突起側）なら前方脱臼、後方（肩峰側）なら後方脱臼。',
+ v:{t:'side',arms:'down',zoom:[96,24,110,120],field:[124,42,52,58],cr:[150,68],cap:'前斜位45–60°'},g:{b:'h',a:0,p:'stand',ty:50}},
+{id:'shoulder-axial',r:'upper',n:'肩関節 軸位',en:'Shoulder Inferosuperior Axial',use:'脱臼、関節窩骨折（Bankart）',ir:'20×25（六ツ切）',sid:'100 cm',grid:'なし',kv:'70',mas:'8–10',br:'呼吸停止',
+ pos:['仰臥位。患側上腕を90°外転・外旋','IRを肩の上方に垂直に立てて保持','頭部を健側へ向ける','肩の下に補助具を入れ肩を持ち上げる'],
+ cr:'水平に、内側へ15–30°。腋窩から肩甲上腕関節へ',crit:['上腕骨頭と関節窩の位置関係','烏口突起・肩峰が描出','関節窩の前後縁が判定できる'],
+ tip:'外転できない患者ではスカプラYで代用する。',
+ v:{t:'front',lie:1,arms:'abdL',zoom:[56,24,130,110],field:[92,40,46,46],cr:[114,62]},g:{b:'h',a:0,p:'decub'}},
+{id:'clavicle',r:'upper',n:'鎖骨 正面',en:'Clavicle AP / AP Axial',use:'鎖骨骨折、肩鎖関節脱臼',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'あり',kv:'70',mas:'8–10',br:'呼吸停止',
+ pos:['立位または仰臥位。鎖骨中央をIR中心に合わせる','MSPをIRに垂直にする','軸位を追加する場合は同じ配置でX線を頭側へ傾ける'],
+ cr:'正面は垂直。軸位は頭側15–30°。鎖骨中央',crit:['鎖骨全長・肩鎖関節・胸鎖関節','軸位では鎖骨が肋骨・肩甲骨と分離'],
+ tip:'痩せ型は角度を大きく、肥満体型は小さくすると鎖骨が肺尖上に投影される。',
+ v:{t:'front',arms:'down',zoom:[86,20,120,90],field:[102,44,54,30],cr:[130,59]},g:{b:'h',a:0,p:'stand',ty:50}},
+{id:'humerus-ap',r:'upper',n:'上腕骨 正面',en:'Humerus AP',use:'上腕骨骨折',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり（厚さ10 cm以上）',kv:'65–70',mas:'6–8',br:'呼吸停止',
+ pos:['立位または仰臥位。上腕を外旋させ手掌を前に向ける','肩関節と肘関節を必ず含める','上腕骨長軸をIR長軸に合わせる'],
+ cr:'IRに垂直。上腕骨中央',crit:['肩関節・肘関節が照射野内','大結節が側面に描出','上顆が側面に描出（外旋十分）'],
+ tip:'骨折時は回旋させず、側面は胸壁側からの水平X線（経胸壁側面）を用いる。',
+ v:{t:'front',arms:'down',zoom:[62,40,100,160],field:[88,54,30,128],cr:[104,98]},g:{b:'h',a:0,p:'stand',ty:76}},
+{id:'elbow-ap',r:'upper',n:'肘関節 正面',en:'Elbow AP',use:'骨折、脱臼、変形性肘関節症',ir:'20×25（六ツ切・2分割）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3–4',br:'—',
+ pos:['座位。腕を伸展し前腕を回外（手掌を上）','肩を台の高さまで下げ、上腕と前腕をIRと同一平面にする','内側上顆と外側上顆を結ぶ線をIRに平行にする'],
+ cr:'IRに垂直。肘関節（上顆間中点の約2 cm遠位）',crit:['関節裂隙が開く','橈骨頭と尺骨がわずかに重なる','内外上顆が側面に描出'],
+ tip:'伸展できない場合は上腕・前腕それぞれをIRに付けて2回撮影する。',
+ v:{t:'arm',pose:'ap'},g:{b:'v',a:0,p:'ext'}},
+{id:'elbow-lat',r:'upper',n:'肘関節 側面',en:'Elbow Lateral',use:'骨折、fat pad sign、脱臼',ir:'20×25（六ツ切・2分割）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3–4',br:'—',
+ pos:['肘関節を90°屈曲させる','肩を下げ、上腕と前腕をIRと同じ高さにする','母指を上にして手を側面位にする','上腕骨の内外上顆を垂直に重ねる'],
+ cr:'IRに垂直。肘関節（外側上顆）',crit:['上腕骨小頭と滑車が同心円状に重なる','肘頭が側面像','前後の脂肪体（fat pad）が評価できる'],
+ tip:'後方fat padが見えれば関節内骨折を疑う。',
+ v:{t:'arm',pose:'lat'},g:{b:'v',a:0,p:'ext'}},
+{id:'forearm-ap',r:'upper',n:'前腕 正面',en:'Forearm AP',use:'橈骨・尺骨骨折',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3–4',br:'—',
+ pos:['座位。肘を伸展し前腕を回外','肩を台の高さまで下げる','肘関節と手関節を両方含める'],
+ cr:'IRに垂直。前腕中央',crit:['橈骨と尺骨が交差しない（回外十分）','両関節が照射野内'],
+ tip:'回内位で撮影すると橈骨と尺骨が交差するので注意。',
+ v:{t:'arm',pose:'ap',field:[114,118,72,176],cr:[150,206]},g:{b:'v',a:0,p:'ext'}},
+{id:'forearm-lat',r:'upper',n:'前腕 側面',en:'Forearm Lateral',use:'橈骨・尺骨骨折の転位評価',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3–4',br:'—',
+ pos:['肘関節を90°屈曲','母指を上にして手関節を側面位にする','肩を下げ、上腕もIRと同じ高さにする'],
+ cr:'IRに垂直。前腕中央',crit:['橈骨・尺骨の遠位端が重なる','上腕骨上顆が重なる','両関節が照射野内'],
+ tip:'手関節と肘関節の両方が側面位になっていることを確認する。',
+ v:{t:'arm',pose:'lat',field:[112,6,76,196],cr:[150,104]},g:{b:'v',a:0,p:'ext'}},
+{id:'wrist-pa',r:'upper',n:'手関節 正面（PA）',en:'Wrist PA',use:'橈骨遠位端骨折、手根骨骨折',ir:'18×24（2分割）',sid:'100 cm',grid:'なし',kv:'55',mas:'2.5–3',br:'—',
+ pos:['座位。肘を90°屈曲し、前腕を回内位で台に置く','手指を軽く握り、手根部をIRに密着させる','肩・肘・手関節を同じ高さにする'],
+ cr:'IRに垂直。手根骨中央（橈骨・尺骨茎状突起の中点）',crit:['橈骨・尺骨遠位、手根骨、中手骨基部','遠位橈尺関節が開く','回旋がない'],
+ tip:'手指を軽く握ると手根部がIRに近づき、手根間関節が見やすくなる。',
+ v:{t:'hand',pose:'wrist'},g:{b:'v',a:0,p:'ext'}},
+{id:'wrist-lat',r:'upper',n:'手関節 側面',en:'Wrist Lateral',use:'転位評価、月状骨周囲脱臼',ir:'18×24（2分割）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3',br:'—',
+ pos:['肘を90°屈曲し、尺側をIRに付ける','母指を上にする','橈骨と尺骨の茎状突起を重ねる'],
+ cr:'IRに垂直。橈骨茎状突起',crit:['橈骨と尺骨の遠位が重なる','舟状骨・月状骨・有頭骨の配列が判定できる','橈骨遠位端の掌側傾斜が評価できる'],
+ tip:'尺骨が橈骨より背側・掌側にずれたら回旋している。',
+ v:{t:'hand',pose:'wristLat'},g:{b:'v',a:0,p:'ext'}},
+{id:'scaphoid',r:'upper',n:'舟状骨（尺屈PA）',en:'Scaphoid PA with Ulnar Deviation',use:'舟状骨骨折',ir:'18×24',sid:'100 cm',grid:'なし',kv:'55',mas:'3',br:'—',
+ pos:['手関節PAの配置から手関節を最大尺屈させる','手指は伸展し手掌をIRに付ける','前腕を動かさずに手だけを尺屈する'],
+ cr:'近位（肘側）へ10–15°。解剖学的嗅ぎタバコ窩（舟状骨）',crit:['舟状骨が伸長されて全長描出','舟状骨周囲の関節裂隙が開く'],
+ tip:'初回で骨折線が見えなくても、疼痛が続く場合は10–14日後の再撮影やMRIを検討。',
+ v:{t:'hand',pose:'scaph'},g:{b:'v',a:15,d:'prox',p:'ext'}},
+{id:'hand-pa',r:'upper',n:'手 正面（PA）',en:'Hand PA',use:'中手骨・指骨骨折、関節リウマチ、骨年齢',ir:'25×30（四ツ切）/ 18×24',sid:'100 cm',grid:'なし',kv:'50–55',mas:'2–2.5',br:'—',
+ pos:['座位。手掌をIRに密着させる','手指を軽く開く','前腕を台に置き、手関節まで含める'],
+ cr:'IRに垂直。第3中手指節関節（MP）',crit:['指骨・中手骨・手根骨','指節間関節が開く','中手骨間隔が等しい（回旋なし）'],
+ tip:'関節リウマチの経過観察では両手を同時に、同じ条件で撮影する。',
+ v:{t:'hand',pose:'pa'},g:{b:'v',a:0,p:'ext'}},
+{id:'hand-obl',r:'upper',n:'手 斜位',en:'Hand PA Oblique',use:'中手骨骨折（ボクサー骨折）',ir:'25×30（四ツ切）/ 18×24',sid:'100 cm',grid:'なし',kv:'50–55',mas:'2–2.5',br:'—',
+ pos:['PAの配置から母指側を45°挙上（外旋）させる','指を階段状の補助具に乗せ、IRに平行にする','指先が重ならないようにする'],
+ cr:'IRに垂直。第3MP関節',crit:['中手骨中央部がわずかに重なる','指節間関節が開く','第4・5中手骨の重なりが少ない'],
+ tip:'補助具を使わないと指が短縮し、指節間関節が閉じる。',
+ v:{t:'hand',pose:'obl'},g:{b:'v',a:0,p:'ext'}},
+{id:'hand-lat',r:'upper',n:'手 側面',en:'Hand Lateral',use:'中手骨骨折の転位、異物',ir:'25×30（四ツ切）/ 18×24',sid:'100 cm',grid:'なし',kv:'55',mas:'2.5–3',br:'—',
+ pos:['尺側をIRに付ける','手指を伸展して重ねる（または扇状に開く）','母指はIRに平行に前方へ出す'],
+ cr:'IRに垂直。第2MP関節',crit:['中手骨が重なる','母指が重ならず描出','転位・異物の位置が判定できる'],
+ tip:'指骨の評価が目的なら扇状側面にすると各指が分離する。',
+ v:{t:'hand',pose:'lat'},g:{b:'v',a:0,p:'ext'}},
+
+/* ---------- 下肢 ---------- */
+{id:'femur-ap',r:'lower',n:'大腿骨 正面',en:'Femur AP',use:'大腿骨骨幹部骨折、腫瘍',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'—',
+ pos:['仰臥位。下肢を15°内旋させる','股関節または膝関節を必ず含める（全長が入らなければ2回に分ける）','陰極側を股関節側に置く（陽極効果）'],
+ cr:'IRに垂直。大腿骨中央',crit:['大腿骨頸部が伸長される','膝蓋骨が大腿骨中央','少なくとも一方の関節が照射野内'],
+ tip:'骨折時は内旋させずに撮影する。',
+ v:{t:'front',lie:1,arms:'down',zoom:[92,128,110,120],field:[112,144,40,90],cr:[132,188]},g:{b:'v',a:0,p:'supine'}},
+{id:'femur-lat',r:'lower',n:'大腿骨 側面',en:'Femur Lateral',use:'大腿骨骨折の転位',ir:'35×43 縦（半切）',sid:'100 cm',grid:'あり',kv:'75',mas:'16–20',br:'—',
+ pos:['患側を下にした側臥位。膝を軽度屈曲','健側下肢を後方へ引き、重なりを避ける','大腿骨長軸をIR長軸に合わせる'],
+ cr:'IRに垂直。大腿骨中央',crit:['大腿骨顆部の後縁が重なる','膝蓋大腿関節が開く','少なくとも一方の関節が照射野内'],
+ tip:'外傷時は仰臥位のまま、水平X線（クロステーブル）で撮影する。',
+ v:{t:'leg',pose:'femLat'},g:{b:'v',a:0,p:'lat'}},
+{id:'knee-ap',r:'lower',n:'膝関節 正面',en:'Knee AP',use:'変形性膝関節症、骨折',ir:'25×30 縦（四ツ切）',sid:'100 cm',grid:'厚さ10 cm以上であり',kv:'65',mas:'6–8',br:'—',
+ pos:['仰臥位。膝を伸展','下肢を3–5°内旋し、膝蓋骨を大腿骨の中央に置く','変形性膝関節症の評価は立位荷重位で撮影'],
+ cr:'頭側5°（ASIS–台間の厚さで0–5°に調整）。膝蓋骨尖の約1.5 cm下方',crit:['大腿脛骨関節裂隙が開く','腓骨頭と脛骨がわずかに重なる','膝蓋骨が大腿骨中央'],
+ tip:'ASIS–台間 19 cm未満は尾側3–5°、19–24 cmは垂直、24 cm超は頭側3–5°が目安。',
+ v:{t:'front',lie:1,arms:'down',zoom:[98,190,72,66],field:[114,202,36,46],cr:[132,226]},g:{b:'v',a:5,d:'cranial',p:'supine'}},
+{id:'knee-lat',r:'lower',n:'膝関節 側面',en:'Knee Lateral',use:'膝蓋骨骨折、関節液貯留、アライメント',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'任意',kv:'60–65',mas:'5–6',br:'—',
+ pos:['患側を下にした側臥位。膝を20–30°屈曲','健側下肢は前方へ出す','膝蓋骨をIRに垂直にする（大腿骨顆部を重ねる）'],
+ cr:'頭側5–7°。内側上顆の約2.5 cm遠位',crit:['大腿骨内外顆の後縁が重なる','膝蓋大腿関節が開く','膝蓋骨が側面像'],
+ tip:'内側顆が下にずれていれば角度不足。膝蓋骨骨折疑いでは屈曲を10°程度に留める。',
+ v:{t:'leg',pose:'kneeLat'},g:{b:'v',a:5,d:'cranial',p:'lat'}},
+{id:'patella-sky',r:'lower',n:'膝蓋骨 軸位（スカイライン）',en:'Patella Tangential (Merchant)',use:'膝蓋骨亜脱臼・骨折、膝蓋大腿関節症',ir:'18×24 / 20×25 横',sid:'100–180 cm',grid:'なし',kv:'60–65',mas:'4–5',br:'—',
+ pos:['仰臥位。膝を40–45°屈曲し補助具に乗せる','IRを膝の約30 cm遠位、下腿前面に立てて保持（X線に垂直）','両側同時に撮影することが多い','大腿四頭筋の力を抜かせる'],
+ cr:'水平から尾側へ30°（大腿骨軸に対して約30°）。膝蓋骨の間を通す',crit:['膝蓋大腿関節の裂隙が開く','膝蓋骨と大腿骨顆部の適合が評価できる','大腿骨顆部が膝蓋骨に重ならない'],
+ tip:'大腿四頭筋に力が入ると膝蓋骨が引き込まれ、亜脱臼が隠れることがある。',
+ v:{t:'leg',pose:'sky'},g:null},
+{id:'leg-ap',r:'lower',n:'下腿 正面',en:'Tibia-Fibula AP',use:'脛骨・腓骨骨折',ir:'35×43 縦（対角線配置も可）',sid:'100 cm',grid:'なし',kv:'60',mas:'4–5',br:'—',
+ pos:['仰臥位。足関節を背屈','下肢は中間位（膝蓋骨が正面）','膝関節と足関節の両方を含める'],
+ cr:'IRに垂直。下腿中央',crit:['膝・足関節が照射野内','脛腓骨の近位・遠位でわずかに重なる'],
+ tip:'長い下腿はIRを対角線に置くと両関節が収まる。',
+ v:{t:'front',lie:1,arms:'down',zoom:[96,196,74,104],field:[114,206,36,90],cr:[132,252]},g:{b:'v',a:0,p:'supine'}},
+{id:'leg-lat',r:'lower',n:'下腿 側面',en:'Tibia-Fibula Lateral',use:'脛骨・腓骨骨折の転位',ir:'35×43 縦',sid:'100 cm',grid:'なし',kv:'60',mas:'4–5',br:'—',
+ pos:['患側を下にした側臥位。膝を軽く屈曲','膝蓋骨をIRに垂直にする','膝関節と足関節の両方を含める'],
+ cr:'IRに垂直。下腿中央',crit:['腓骨が脛骨の後方にわずかに重なる','両関節が照射野内'],
+ tip:'外傷時は仰臥位のまま水平X線で撮影する。',
+ v:{t:'leg',pose:'legLat'},g:{b:'v',a:0,p:'lat'}},
+{id:'ankle-ap',r:'lower',n:'足関節 正面',en:'Ankle AP',use:'果部骨折、靱帯損傷',ir:'18×24（2分割）',sid:'100 cm',grid:'なし',kv:'60',mas:'4',br:'—',
+ pos:['仰臥位または長座位。足関節を90°背屈','足の長軸を垂直にする','内果・外果をIRから等距離にする（下腿中間位）'],
+ cr:'IRに垂直。内果と外果の中点',crit:['距腿関節の内側裂隙が開く','腓骨遠位が脛骨・距骨とわずかに重なる','脛骨遠位1/3を含む'],
+ tip:'外側裂隙を見るにはモーティス撮影を追加する。',
+ v:{t:'foot',pose:'ankleAP'},g:{b:'v',a:0,p:'ext'}},
+{id:'ankle-mortise',r:'lower',n:'足関節 モーティス',en:'Ankle Mortise (15–20° IR)',use:'距腿関節（ほぞ穴）の離開、果部骨折',ir:'18×24（2分割）',sid:'100 cm',grid:'なし',kv:'60',mas:'4',br:'—',
+ pos:['正面の配置から下肢全体を15–20°内旋させる','内果と外果を結ぶ線をIRに平行にする','足関節を90°背屈に保つ'],
+ cr:'IRに垂直。内果と外果の中点',crit:['距腿関節の内側・外側・上方の裂隙が均等に開く','距骨と腓骨の重なりがない'],
+ tip:'内側関節裂隙が4 mm以上なら三角靱帯損傷を疑う。',
+ v:{t:'foot',pose:'mortise'},g:{b:'v',a:0,p:'ext'}},
+{id:'ankle-lat',r:'lower',n:'足関節 側面',en:'Ankle Lateral',use:'果部骨折、関節液、アキレス腱',ir:'18×24（2分割）',sid:'100 cm',grid:'なし',kv:'60',mas:'4',br:'—',
+ pos:['患側を下にした側臥位。外果側をIRに付ける','足関節を90°背屈','膝の下に補助具を入れ、下腿をIRと平行にする','足底面をIRに垂直にする'],
+ cr:'IRに垂直。内果',crit:['腓骨が脛骨の後半に重なる','距骨滑車（ドーム）が一本の弧','第5中足骨基部を含む'],
+ tip:'第5中足骨基部骨折は足関節捻挫と症状が似るため、照射野に必ず含める。',
+ v:{t:'foot',pose:'ankleLat'},g:{b:'v',a:0,p:'ext'}},
+{id:'foot-dp',r:'lower',n:'足 背底（正面）',en:'Foot AP (Dorsoplantar)',use:'中足骨・趾骨骨折、外反母趾',ir:'25×30（四ツ切）/ 18×24',sid:'100 cm',grid:'なし',kv:'55',mas:'3',br:'—',
+ pos:['仰臥位または座位。膝を屈曲し足底をIRに密着','足の長軸をIR長軸に合わせる','外反母趾の評価は立位荷重位で撮影'],
+ cr:'踵側へ10°（足背に垂直）。第3中足骨基部',crit:['趾骨〜距骨','足根中足関節（リスフラン関節）が開く','第2–5中足骨基部がわずかに重なる'],
+ tip:'土踏まずの高い足では15°程度にすると足根中足関節が開く。',
+ v:{t:'foot',pose:'dp'},g:{b:'v',a:10,d:'prox',p:'ext'}},
+{id:'foot-obl',r:'lower',n:'足 斜位（内旋）',en:'Foot Medial Oblique',use:'第5中足骨基部骨折、足根骨',ir:'25×30（四ツ切）/ 18×24',sid:'100 cm',grid:'なし',kv:'55',mas:'3',br:'—',
+ pos:['背底位の配置から足を30–45°内旋させる','足底外側をIRに付け、補助具で支える'],
+ cr:'IRに垂直。第3中足骨基部',crit:['第3–5中足骨基部の重なりが少ない','立方骨・足根洞が描出','第5中足骨粗面が描出'],
+ tip:'土踏まずの高い足では内旋角を小さく、扁平足では大きくする。',
+ v:{t:'foot',pose:'obl'},g:{b:'v',a:0,p:'ext'}},
+{id:'foot-lat',r:'lower',n:'足 側面',en:'Foot Lateral',use:'足根骨骨折、扁平足（荷重位）',ir:'25×30 横（四ツ切）',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3–4',br:'—',
+ pos:['外側をIRに付ける（荷重位では立位で内側をIRに付ける）','足底面をIRに垂直にする','足関節を背屈位に保つ'],
+ cr:'IRに垂直。内側楔状骨（第3中足骨基部の高さ）',crit:['距骨滑車が重なる','腓骨が脛骨の後方','中足骨がほぼ重なる'],
+ tip:'扁平足の評価には立位荷重側面で縦アーチ（横倉法など）を計測する。',
+ v:{t:'foot',pose:'lat'},g:{b:'v',a:0,p:'ext'}},
+{id:'calc-axial',r:'lower',n:'踵骨 軸位',en:'Calcaneus Axial (Plantodorsal)',use:'踵骨骨折（高所転落）',ir:'18×24',sid:'100 cm',grid:'なし',kv:'65–70',mas:'6–8',br:'—',
+ pos:['仰臥位または長座位。下肢を伸展','タオルなどで足関節を最大背屈させる','足底をIRに垂直に近づける'],
+ cr:'足底面に対し頭側40°。第3中足骨基部の高さで足底から入射',crit:['踵骨が全長描出','距踵関節が見える','載距突起が描出'],
+ tip:'背屈が不十分な場合は角度を増して補正する。',
+ v:{t:'foot',pose:'calcAx'},g:{b:'v',a:40,d:'cranial',p:'ext'}},
+{id:'calc-lat',r:'lower',n:'踵骨 側面',en:'Calcaneus Lateral',use:'踵骨骨折、ベーラー角',ir:'18×24',sid:'100 cm',grid:'なし',kv:'55–60',mas:'3',br:'—',
+ pos:['足関節側面と同じ配置。外側をIRに付ける','足底面をIRに垂直にする','足関節を90°背屈'],
+ cr:'IRに垂直。内果の約2.5 cm遠位',crit:['踵骨・距骨下関節が描出','ベーラー角（正常20–40°）が計測できる'],
+ tip:'ベーラー角の減少は踵骨の陥没骨折を示す。軸位と必ず併せて撮影する。',
+ v:{t:'foot',pose:'calcLat'},g:{b:'v',a:0,p:'ext'}}
+];
+const GLOSS=[['OML','眼窩外耳孔線（眼窩外角と外耳孔を結ぶ線）'],['IOML','眼窩下外耳孔線（眼窩下縁と外耳孔）'],['MML','オトガイ外耳孔線（オトガイ部と外耳孔）'],['MSP','正中矢状面'],['IPL','瞳孔間線'],['CR','中心線（照射野中心を通るX線）'],['SID','線源–受像面間距離'],['OID','被写体–受像面間距離'],['IR','受像器（FPD・IP）'],['AEC','自動露出制御'],['ASIS','上前腸骨棘'],['RPO / LPO','右／左後斜位（背面がIR側）'],['RAO / LAO','右／左前斜位（前面がIR側）'],['MP','中手（足）指節関節']];
+
+/* ===================== DRAWING ===================== */
+const R2D=180/Math.PI;
+const rotP=([x,y],[cx,cy],deg)=>{const t=deg/R2D,c=Math.cos(t),s=Math.sin(t);return [cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];};
+const f1=n=>Math.round(n*10)/10;
+function limb(pts,w){const p=pts.map(a=>a.map(f1).join(',')).join(' ');return `<polyline points="${p}" class="lo" stroke-width="${w+3}"/><polyline points="${p}" class="lf" stroke-width="${w}"/>`;}
+const fld=f=>f?`<rect class="fld" x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}" rx="2" vector-effect="non-scaling-stroke"/>`:'';
+function crMark(c,k=1){if(!c)return'';const [x,y]=c,r=6*k,l=12*k;return `<g class="crm"><circle cx="${x}" cy="${y}" r="${r}" vector-effect="non-scaling-stroke"/><line x1="${x-l}" y1="${y}" x2="${x+l}" y2="${y}" vector-effect="non-scaling-stroke"/><line x1="${x}" y1="${y-l}" x2="${x}" y2="${y+l}" vector-effect="non-scaling-stroke"/></g>`;}
+const arrowDefs=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+const M=p=>[300-p[0],p[1]];
+
+function figFront(v){
+  const arms=v.arms||'down',legs=v.legs||'straight';let s='';
+  const L1=[[134,150],[132,222],[131,282]];
+  if(legs==='frog'){const fl=[[134,152],[88,198],[140,238]];s+=limb(fl,25)+limb(fl.map(M),25);}
+  else s+=limb(L1,25)+limb(L1.map(M),25)+`<ellipse class="bd" cx="129" cy="291" rx="12" ry="7"/><ellipse class="bd" cx="171" cy="291" rx="12" ry="7"/>`;
+  s+=limb([[150,40],[150,60]],15);
+  s+=`<path class="bd" d="M110,60 C122,54 178,54 190,60 L184,128 C183,138 186,146 188,158 L112,158 C114,146 117,138 116,128 Z"/>`;
+  const A={down:[[112,66],[102,122],[98,166]],akimbo:[[112,66],[86,106],[114,136]],up:[[112,64],[98,22],[104,-14]],abd:[[112,64],[66,62],[24,60]]};
+  const al=arms==='abdL'?A.abd:(A[arms]||A.down),ar=(arms==='abdL'?A.down:al).map(M);
+  s+=limb(al,15)+limb(ar,15);
+  [al,ar].forEach(a=>{const e=a[a.length-1];s+=`<circle class="bd" cx="${e[0]}" cy="${e[1]+(arms==='akimbo'?0:6)}" r="7.5"/>`;});
+  s+=`<ellipse class="bd" cx="150" cy="30" rx="16" ry="19"/>`;
+  s+=`<g class="sk"><ellipse cx="150" cy="92" rx="30" ry="35"/><line x1="150" y1="48" x2="150" y2="150" stroke-dasharray="3 3"/><path d="M118,142 Q150,126 182,142 L174,166 Q150,174 126,166 Z"/><path d="M150,60 L120,56 M150,60 L180,56"/><circle cx="134" cy="158" r="5"/><circle cx="166" cy="158" r="5"/>${legs==='frog'?'':'<circle cx="132" cy="222" r="5"/><circle cx="168" cy="222" r="5"/>'}</g>`;
+  return s;
+}
+function figSide(v){
+  let s=limb([[150,152],[150,222],[152,282]],30)+`<ellipse class="bd" cx="164" cy="290" rx="20" ry="7"/>`;
+  s+=limb([[148,40],[150,62]],16);
+  s+=`<path class="bd" d="M132,58 C148,50 168,56 172,66 L174,118 C176,138 172,150 168,160 L132,160 C126,142 126,120 128,100 Z"/>`;
+  const A={up:[[150,66],[162,24],[152,-12]],fwd:[[150,66],[178,98],[210,100]],down:[[148,66],[148,118],[152,166]]};
+  s+=limb(A[v.arms||'down'],14);
+  s+=`<ellipse class="bd" cx="150" cy="30" rx="18" ry="19"/><path class="bd" d="M166,23 L176,34 L166,37 Z"/><ellipse class="ln" cx="145" cy="31" rx="3" ry="5"/>`;
+  s+=`<g class="sk"><path d="M143,48 Q133,100 145,156" stroke-dasharray="3 3"/><ellipse cx="153" cy="92" rx="18" ry="34"/></g>`;
+  return s;
+}
+function bodyScene(v,side){
+  const z=v.zoom;const k=z?Math.max(z[2],z[3])/300:1;
+  const inner=(side?figSide:figFront)(v)+fld(v.field)+crMark(v.cr,k);
+  if(v.lie){
+    const vb=z?[z[1],300-z[0]-z[2],z[3],z[2]]:[-20,0,320,300];
+    return {vb,svg:`<rect class="table" x="-40" y="${side?90:86}" width="380" height="${side?128:128}" rx="6"/>${z?'':'<text class="t" x="-14" y="16">撮影台（上方から見た図）　← 頭側</text>'}<g transform="rotate(-90 150 150)">${inner}</g>`};
+  }
+  return {vb:z||[0,-20,300,320],svg:inner};
+}
+
+/* head – lateral profile */
+const HL={eam:[128,140],canthus:[186,126],infra:[190,137],mentum:[206,200],nasion:[214,114],acanthion:[217,160],glabella:[212,102]};
+const FACE='M196,66 Q214,92 213,112 L216,124 Q222,140 232,152 L216,158 L218,170 L210,176 L213,192 Q204,212 176,210 L140,192 Z';
+const FACEP=[[196,66],[213,112],[216,124],[232,152],[216,158],[218,170],[210,176],[213,192],[176,210],[140,192]];
+function headLat(v){
+  const base=Math.atan2(140-126,186-128)*R2D;
+  const rot=base-(v.oml||0);
+  const P=p=>rotP(p,HL.eam,rot);
+  const pts=FACEP.map(P);for(let i=0;i<36;i++){const t=i/36*2*Math.PI;pts.push(P([140+70*Math.cos(t),118+76*Math.sin(t)]));}
+  const xs=pts.map(p=>p[0]),right=v.ir!=='left';
+  const tx=right?250-Math.max(...xs):50-Math.min(...xs);
+  const W=p=>{const q=P(p);return [q[0]+tx,q[1]];};
+  const lk={oml:'canthus',iom:'infra',mml:'mentum'}[v.line||'oml'];
+  const a=HL.eam,b=HL[lk],d=[b[0]-a[0],b[1]-a[1]],dl=Math.hypot(...d),u=[d[0]/dl,d[1]/dl];
+  const l1=[a[0]-u[0]*24,a[1]-u[1]*24],l2=[b[0]+u[0]*40,b[1]+u[1]*40];
+  const head=`<path class="bdo" d="${FACE}"/><ellipse class="bdo" cx="140" cy="118" rx="70" ry="76"/><path class="bdi" d="${FACE}"/><ellipse class="bdi" cx="140" cy="118" rx="70" ry="76"/>`;
+  let s=`<rect class="ir" x="${right?250:42}" y="8" width="8" height="262" rx="2"/><text class="tb" x="${right?246:62}" y="22" text-anchor="${right?'end':'start'}">IR</text>`;
+  s+=`<g transform="translate(${f1(tx)} 0) rotate(${f1(rot)} 128 140)">${limb([[146,196],[154,300]],56)}${head}<ellipse class="ln" cx="128" cy="140" rx="8" ry="13"/><ellipse class="eye" cx="192" cy="124" rx="6" ry="3.5"/><path class="ln" d="M206,200 Q196,206 180,204"/><line class="refl" x1="${f1(l1[0])}" y1="${f1(l1[1])}" x2="${f1(l2[0])}" y2="${f1(l2[1])}" vector-effect="non-scaling-stroke"/><circle class="dot" cx="128" cy="140" r="2.5"/></g>`;
+  const T=W(HL[v.tg||'nasion']);const sx=right?1:-1,ca=(v.ca||0)/R2D;const dir=[sx*Math.cos(ca),Math.sin(ca)];
+  const sX=right?4:296,irX=right?250:50;
+  const Ls=(T[0]-sX)/dir[0],Le=(irX-T[0])/dir[0];
+  const S=[T[0]-Ls*dir[0],T[1]-Ls*dir[1]],En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
+  if(v.ca){const rl=right?[S[0]+70,S[1]]:[S[0]-70,S[1]];s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(rl[0])}" y2="${f1(rl[1])}"/>`;}
+  s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="4"/>`;
+  const L2=W(l2);
+  s+=`<text class="ta" x="${f1(Math.min(Math.max(L2[0],20),280))}" y="${f1(Math.min(Math.max(L2[1]-8,30),270))}" text-anchor="middle">${(v.line||'oml').toUpperCase().replace('IOM','IOML')}</text>`;
+  s+=`<text class="tr" x="${right?10:290}" y="${f1(S[1]-10)}" text-anchor="${right?'start':'end'}">CR ${v.ca?'尾側'+v.ca+'°':'垂直'}</text>`;
+  s+=`<text class="t" x="150" y="290" text-anchor="middle">側面から見た配置：${v.rel||''}</text>`;
+  return {vb:[0,0,300,300],svg:s};
+}
+/* head – frontal */
+function headFront(v){
+  let s='';
+  if(v.mode==='lat')s+=`<rect class="ir" x="218" y="10" width="8" height="250" rx="2"/><text class="tb" x="232" y="24">IR</text>`;
+  s+=limb([[150,180],[150,300]],62)+`<ellipse class="bd" cx="90" cy="124" rx="8" ry="14"/><ellipse class="bd" cx="210" cy="124" rx="8" ry="14"/><ellipse class="bd" cx="150" cy="118" rx="60" ry="74"/>`;
+  s+=`<ellipse class="eye" cx="126" cy="108" rx="9" ry="4.5"/><ellipse class="eye" cx="174" cy="108" rx="9" ry="4.5"/><path class="ln" d="M150,112 L142,140 L158,140"/>`;
+  if(v.mode==='open')s+=`<ellipse class="mouth" cx="150" cy="168" rx="17" ry="13"/><line class="ln" x1="136" y1="157" x2="164" y2="157"/>`;else s+=`<path class="ln" d="M136,162 Q150,168 164,162"/>`;
+  if(v.mode==='lat'){
+    s+=`<line class="refl" x1="150" y1="30" x2="150" y2="210"/><text class="ta" x="150" y="24" text-anchor="middle">MSP ∥ IR</text>`;
+    s+=`<line class="refl" x1="96" y1="108" x2="204" y2="108"/><text class="ta" x="34" y="104">IPL ⊥ IR</text>`;
+    s+=`<line class="ray" x1="6" y1="116" x2="216" y2="116" marker-end="url(#ahm)"/><circle class="dot" cx="150" cy="116" r="4"/><text class="tr" x="8" y="262">CR 垂直（外耳孔上2 cm）</text>`;
+    s+=`<text class="t" x="150" y="290" text-anchor="middle">正面から見た配置：撮影側の側頭部をIRに付ける</text>`;
+  } else {
+    s+=fld([114,144,72,50])+crMark([150,168]);
+    s+=`<text class="t" x="150" y="290" text-anchor="middle">最大開口・上顎切歯下縁–乳様突起先端線をIRに垂直</text>`;
+  }
+  return {vb:[0,0,300,300],svg:s};
+}
+/* hand */
+function handPA(){return limb([[150,312],[150,214]],46)+limb([[126,130],[114,50]],15)+limb([[143,126],[141,38]],15)+limb([[159,126],[166,44]],15)+limb([[175,134],[190,70]],14)+limb([[120,196],[94,164],[82,134]],17)+`<rect class="bd" x="112" y="118" width="76" height="104" rx="20"/><path class="ln" d="M118,196 Q112,176 116,150"/>`;}
+function handScene(v){
+  let s=`<rect class="ir" x="46" y="12" width="208" height="280" rx="4"/><text class="t" x="52" y="286">IR（台上）</text>`;const p=v.pose;let f,c;
+  if(p==='pa'||p==='wrist'){s+=handPA();f=p==='pa'?[72,22,156,214]:[100,176,100,100];c=p==='pa'?[143,128]:[150,224];}
+  else if(p==='obl'){s+=`<path class="pad" d="M100,60 L132,60 L132,200 L100,200 Z"/><text class="ta" x="58" y="40">母指側45°挙上（補助具）</text><g transform="translate(150 0) scale(0.72 1) translate(-150 0)">${handPA()}</g>`;f=[86,22,128,214];c=[145,128];}
+  else if(p==='lat'||p==='wristLat'){s+=limb([[150,312],[150,214]],34)+limb([[150,128],[146,42]],15)+limb([[153,128],[152,44]],15)+limb([[156,130],[158,48]],15)+limb([[159,134],[164,56]],14)+`<rect class="bd" x="134" y="116" width="32" height="106" rx="14"/>`+limb([[164,198],[192,160],[204,128]],16)+`<text class="ta" x="58" y="40">尺側をIRに・母指を上</text>`;f=p==='lat'?[96,22,128,214]:[106,176,90,100];c=p==='lat'?[150,126]:[150,224];}
+  else if(p==='scaph'){s+=`<g transform="rotate(16 150 222)">${handPA()}</g><text class="ta" x="58" y="40">最大尺屈</text>`;f=[102,174,96,88];c=[140,212];}
+  s+=fld(v.field||f)+crMark(v.cr||c);
+  return {vb:[30,0,240,300],svg:s};
+}
+/* arm */
+function armScene(v){
+  let s=`<rect class="ir" x="62" y="0" width="176" height="300" rx="4"/>`,f,c;
+  if(v.pose==='ap'){s+=limb([[150,-20],[150,152]],40)+limb([[150,152],[150,262]],32)+`<rect class="bd" x="124" y="254" width="52" height="60" rx="16"/><circle class="sk" cx="126" cy="146" r="5"/><circle class="sk" cx="174" cy="146" r="5"/><text class="ta" x="68" y="18">回外位（手掌が上）</text>`;f=[106,104,88,96];c=[150,154];}
+  else {s+=limb([[-20,178],[150,178]],40)+limb([[150,178],[150,46]],32)+limb([[164,40],[186,14]],12)+`<rect class="bd" x="136" y="-8" width="28" height="60" rx="12"/><text class="ta" x="176" y="270" text-anchor="middle">肘90°屈曲・母指を上</text>`;f=[106,134,88,88];c=[150,178];}
+  s+=fld(v.field||f)+crMark(v.cr||c);
+  return {vb:[40,0,220,300],svg:s};
+}
+/* leg (lateral recumbent / skyline) */
+function legScene(v){
+  const p=v.pose;let s='',f,c,vb=[0,30,300,240];
+  if(p==='sky'){
+    s+=`<rect class="table" x="-10" y="250" width="320" height="16"/><path class="pad" d="M110,250 L170,190 L210,250 Z"/>`;
+    s+=limb([[10,238],[150,174]],46)+limb([[150,174],[236,244]],36)+limb([[240,246],[262,228]],16)+`<ellipse class="bd" cx="148" cy="152" rx="12" ry="7" transform="rotate(-25 148 152)"/>`;
+    s+=`<g transform="rotate(5 236 150)"><rect class="ir" x="232" y="96" width="9" height="104" rx="2"/></g><text class="tb" x="248" y="104">IR</text>`;
+    const T=[150,160],dir=[Math.cos(5/R2D),Math.sin(5/R2D)],S=[T[0]-140*dir[0],T[1]-140*dir[1]],En=[T[0]+82*dir[0],T[1]+82*dir[1]];
+    s+=`<line class="ref" x1="10" y1="${f1(238-140*Math.tan(-25/R2D)*-1)}" x2="10" y2="238" opacity="0"/>`;
+    s+=`<line class="ref" x1="${f1(T[0]-130*Math.cos(25/R2D))}" y1="${f1(T[1]+130*Math.sin(25/R2D))}" x2="${T[0]}" y2="${T[1]}"/>`;
+    s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4"/>`;
+    s+=`<text class="tr" x="14" y="${f1(S[1]-10)}">CR 大腿軸に対し30°</text><text class="ta" x="120" y="242">膝屈曲40–45°</text><text class="t" x="150" y="64" text-anchor="middle">側面から見た配置</text>`;
+    return {vb:[0,40,300,240],svg:s};
+  }
+  s+=`<rect class="ir" x="-10" y="92" width="320" height="120" rx="4"/>`;
+  if(p==='kneeLat'||p==='femLat'){s+=limb([[-30,142],[150,150]],54)+limb([[150,150],[259,201]],40)+limb([[262,203],[270,168]],18)+`<ellipse class="bd" cx="164" cy="127" rx="10" ry="7"/><text class="ta" x="200" y="120">膝20–30°屈曲</text>`;
+    if(p==='kneeLat'){f=[106,104,90,94];c=[154,154];}else{f=[-4,112,170,76];c=[76,146];vb=[-20,30,320,240];}}
+  else {s+=limb([[-30,150],[120,150]],54)+limb([[120,150],[268,152]],40)+limb([[272,152],[280,112]],20)+`<ellipse class="bd" cx="130" cy="128" rx="10" ry="7"/>`;f=[110,122,180,58];c=[198,151];}
+  s+=`<text class="t" x="6" y="88">← 頭側　（患側を下にした側臥位・上方から見た図）</text>`;
+  s+=fld(v.field||f)+crMark(v.cr||c);
+  return {vb,svg:s};
+}
+/* foot */
+const FOOTDP='M120,252 C114,206 108,164 104,124 C102,100 110,84 126,80 L196,90 C208,96 208,112 202,132 C192,172 184,214 180,252 C176,282 124,282 120,252 Z';
+const FOOTLAT='M84,200 C82,222 92,232 110,232 L262,232 C274,232 276,220 266,214 L170,186 C150,178 138,170 132,166 L96,170 Z';
+function footDP(){return `<ellipse class="bd" cx="122" cy="64" rx="13" ry="18"/><ellipse class="bd" cx="147" cy="68" rx="9" ry="12"/><ellipse class="bd" cx="165" cy="75" rx="8" ry="11"/><ellipse class="bd" cx="181" cy="83" rx="7" ry="10"/><ellipse class="bd" cx="195" cy="94" rx="6.5" ry="9"/><path class="bd" d="${FOOTDP}"/><ellipse class="bd" cx="150" cy="238" rx="30" ry="20" opacity=".9"/><text class="t" x="150" y="242" text-anchor="middle" font-size="9">下腿</text>`;}
+function footLat(){return limb([[112,-20],[116,176]],46)+`<path class="bd" d="${FOOTLAT}"/><circle class="bd" cx="118" cy="190" r="7"/>`;}
+function footScene(v){
+  const p=v.pose;let s=`<rect class="ir" x="34" y="18" width="232" height="270" rx="4"/>`,f,c;
+  if(p==='dp'){s+=footDP();f=[90,40,128,240];c=[150,152];}
+  else if(p==='obl'){s+=`<g transform="translate(150 0) scale(0.76 1) translate(-150 0)">${footDP()}</g><path class="pad" d="M196,90 L226,96 L214,250 L186,250 Z"/><text class="ta" x="40" y="36">足を30–45°内旋</text>`;f=[98,40,112,240];c=[150,152];}
+  else if(p==='ankleAP'||p==='mortise'){const r=p==='mortise'?-16:0;s+=limb([[150,-20],[150,200]],56)+`<ellipse class="bd" cx="150" cy="240" rx="42" ry="34" transform="rotate(${r} 150 206)"/><circle class="bd" cx="${p==='mortise'?125:122}" cy="${p==='mortise'?207:204}" r="7"/><circle class="bd" cx="${p==='mortise'?177:180}" cy="${p==='mortise'?208:212}" r="7"/>`;
+    if(p==='mortise')s+=`<line class="refl" x1="104" y1="207" x2="198" y2="208"/><text class="ta" x="40" y="36">下肢15–20°内旋　内外果線 ∥ IR</text>`;else s+=`<text class="ta" x="40" y="36">足関節90°背屈・中間位</text>`;
+    f=[98,148,104,108];c=[150,207];}
+  else if(p==='calcAx'){
+    s=`<rect class="ir" x="40" y="236" width="230" height="9" rx="2"/><text class="tb" x="44" y="262">IR</text>`+limb([[-20,198],[160,202]],44)+`<path class="bd" d="M150,226 C176,238 202,234 208,212 L216,74 C218,58 202,52 196,64 L172,176 C164,184 156,182 150,180 Z"/>`;
+    const T=[190,206],a=40/R2D,dir=[-Math.sin(a),Math.cos(a)],L=126,S=[T[0]-L*dir[0],T[1]-L*dir[1]],Le=(236-T[1])/dir[1],En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
+    s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(S[0])}" y2="${f1(S[1]+70)}"/><line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4"/>`;
+    s+=`<text class="tr" x="286" y="${f1(S[1]-10)}" text-anchor="end">CR 頭側40°</text><text class="ta" x="10" y="160">← 頭側</text><text class="ta" x="222" y="150">足関節最大背屈</text><text class="t" x="150" y="290" text-anchor="middle">側面から見た配置</text>`;
+    return {vb:[0,30,300,270],svg:s};
+  }
+  else {s+=footLat();if(p==='lat'){f=[70,146,214,102];c=[168,206];}else if(p==='ankleLat'){f=[62,120,118,118];c=[118,190];}else{f=[62,160,112,86];c=[104,208];}
+    s+=`<text class="ta" x="40" y="36">外側をIRに・足底面 ⊥ IR</text>`;}
+  s+=fld(v.field||f)+crMark(v.cr||c);
+  return {vb:[24,8,252,290],svg:s};
+}
+function mainSVG(v){
+  const fn={front:v=>bodyScene(v,0),side:v=>bodyScene(v,1),headLat,headFront,hand:handScene,arm:armScene,leg:legScene,foot:footScene}[v.t];
+  const r=fn(v);return `<svg viewBox="${r.vb.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ポジショニング図">${arrowDefs('ahm')}${r.svg}</svg>`;
+}
+
+/* geometry strip */
+function geoSVG(g,ex){
+  const a=g.a||0,t=a/R2D;const lab={cranial:'頭側',caudal:'尾側',prox:'近位側'}[g.d]||'';
+  const grid=/^あり/.test(ex.grid);let s='',T,dir,end;
+  if(g.b==='v'){
+    s+=`<rect class="tbl" x="14" y="114" width="296" height="6" rx="2"/><line class="ref" x1="0" y1="146" x2="320" y2="146" stroke-dasharray="0"/>`;
+    if(g.p==='ext'){s+=`<rect class="ir" x="104" y="104" width="112" height="9" rx="2"/><rect class="bd" x="122" y="86" width="76" height="18" rx="9"/><text class="tb" x="222" y="112">IR</text>`;T=[160,95];end=104;}
+    else{const lat=g.p==='lat';const y0=grid?(lat?78:88):(lat?70:80),h=lat?36:26,yb=y0+h;
+      s+=`<rect class="bd" x="52" y="${y0}" width="236" height="${h}" rx="12"/><circle class="bd" cx="38" cy="${y0+h/2}" r="12"/>`;
+      if(grid){s+=`<rect class="ir" x="104" y="124" width="112" height="9" rx="2"/><text class="t" x="222" y="132">IR（ブッキー）</text>`;end=124;}
+      else{s+=`<rect class="ir" x="104" y="${yb}" width="112" height="${114-yb}" rx="2"/><text class="t" x="222" y="${yb+8}">IR</text>`;end=yb;}
+      T=[160,y0+h/2];}
+    s+=`<text class="t" x="16" y="140">← 頭側${g.p==='ext'?'（近位側）':''}</text>`;
+    const sg=(g.d==='caudal')?1:-1;dir=[sg*Math.sin(t),Math.cos(t)];
+  } else {
+    s+=`<line class="ref" x1="0" y1="144" x2="320" y2="144" stroke-dasharray="0"/>`;
+    if(g.p==='decub'){s+=`<rect class="tbl" x="196" y="128" width="84" height="6" rx="2"/><ellipse class="bd" cx="238" cy="100" rx="22" ry="28"/><rect class="ir" x="270" y="44" width="9" height="84" rx="2"/><text class="tb" x="284" y="56">IR</text><text class="t" x="196" y="22">足側から見た図</text>`;T=[238,100];end=270;}
+    else{s+=`<rect class="ir" x="288" y="14" width="9" height="122" rx="2"/><text class="tb" x="286" y="10" text-anchor="end">IR</text><rect class="bd" x="238" y="40" width="34" height="100" rx="13"/><circle class="bd" cx="255" cy="27" r="12"/><text class="t" x="304" y="70" writing-mode="tb">${g.p==='sit'?'座位':'立位'}</text>`;T=[255,g.ty||76];end=288;}
+    s+=`<text class="t" x="196" y="140">↑ 頭側</text>`;
+    const sg=(g.d==='caudal')?1:-1;dir=[Math.cos(t),sg*Math.sin(t)];
+  }
+  const L=g.b==='v'?(T[1]-28)/dir[1]:(T[0]-40)/dir[0];
+  const S=[T[0]-L*dir[0],T[1]-L*dir[1]];
+  const Le=g.b==='v'?(end-T[1])/dir[1]:(end-T[0])/dir[0];const En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
+  const ang=Math.atan2(dir[1],dir[0])*R2D-90;
+  if(a){const base=g.b==='v'?[S[0],S[1]+60]:[S[0]+60,S[1]];s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(base[0])}" y2="${f1(base[1])}"/>`;}
+  s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(T[0])}" y2="${f1(T[1])}"/><line class="rayd" x1="${f1(T[0])}" y1="${f1(T[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahg)"/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="3.5"/>`;
+  s+=`<g transform="translate(${f1(S[0])} ${f1(S[1])}) rotate(${f1(ang)})"><rect class="tube" x="-20" y="-24" width="40" height="18" rx="5"/><path class="tube" d="M-8,-6 L8,-6 L11,2 L-11,2 Z"/></g>`;
+  const crTxt=a?`CR ${lab}${a}°`:'CR 垂直入射';
+  if(g.b==='v')s+=`<text class="tr" x="${f1(S[0]+(dir[0]<0?26:-26))}" y="22" text-anchor="${dir[0]<0?'start':'end'}">${crTxt}</text>`;
+  else s+=`<text class="tr" x="8" y="${f1(Math.max(14,S[1]-30))}">${crTxt}</text>`;
+  s+=`<text class="tb" x="${g.b==='v'?316:8}" y="${g.b==='v'?14:140}" text-anchor="${g.b==='v'?'end':'start'}">SID ${ex.sid.replace(/（.*?）/,'')}</text>`;
+  return `<svg viewBox="0 0 320 150" role="img" aria-label="X線管・被写体・受像器の位置関係">${arrowDefs('ahg')}${s}</svg>`;
+}
+
+/* ===================== UI ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let region='all',query='',cur=E[0].id,mode='detail';
+function filtered(){const q=query.trim().toLowerCase();return E.filter(e=>(region==='all'||e.r===region)&&(!q||(e.n+' '+e.en+' '+REG[e.r]+' '+e.use).toLowerCase().includes(q)));}
+function renderChips(){
+  $('#chips').innerHTML=[['all','すべて'],...Object.entries(REG)].map(([k,l])=>`<button class="chip" data-r="${k}" aria-pressed="${region===k}">${l}</button>`).join('');
+}
+function renderList(){
+  const fl=filtered();let h='',last='';
+  if(!fl.length)h=`<div class="empty">「${esc(query)}」に一致する撮影法がありません。部位名や英語名（例：Knee）でも検索できます。</div>`;
+  fl.forEach(e=>{if(e.r!==last){last=e.r;h+=`<div class="grp"><span>${REG[e.r]}</span><span>${fl.filter(x=>x.r===e.r).length}</span></div>`;}
+    h+=`<button class="item" data-id="${e.id}" aria-current="${mode==='detail'&&e.id===cur}"><b>${esc(e.n)}</b><span>${esc(e.en)}</span></button>`;});
+  $('#list').innerHTML=h;
+}
+function spec(l,v,jp){return `<div class="spec"><small>${l}</small><b class="${jp?'jp':''}">${esc(v)}</b></div>`;}
+function renderDetail(){
+  const i=E.findIndex(e=>e.id===cur),e=E[i],pv=E[i-1],nx=E[i+1];
+  const geo=e.g?geoSVG(e.g,e):'';
+  $('#main').innerHTML=`<div class="wrap">
+  <div class="title"><div class="crumb"><span class="rg">${REG[e.r]}</span><span class="en">${esc(e.en)}</span></div><h1>${esc(e.n)}</h1><p class="use">適応：${esc(e.use)}</p></div>
+  <div class="specs">${spec('受像器（IR）',e.ir,1)}${spec('SID',e.sid)}${spec('グリッド',e.grid,1)}${spec('管電圧 kV',e.kv)}${spec('mAs',e.mas)}${spec('呼吸',e.br,1)}</div>
+  <div class="figs${geo?'':' solo'}">
+    <figure class="figmain"><div class="figtitle">ポジショニング図${e.v.cap?'　<span class="ta" style="color:var(--accent)">'+esc(e.v.cap)+'</span>':''}</div>${mainSVG(e.v)}<figcaption><span class="lg"><span class="sw f"></span>照射野</span><span class="lg"><span class="sw r"></span>中心線・入射点（＋）</span><span class="lg"><span class="sw i"></span>受像器</span></figcaption></figure>
+    ${geo?`<figure><div class="figtitle">X線管・被写体・受像器の位置関係</div>${geo}<figcaption>模式図（側方から見た配置）。距離は実寸比ではありません。</figcaption></figure>`:''}
+  </div>
+  <div class="cols">
+    <section class="card"><h2>ポジショニング</h2><ol class="steps">${e.pos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></section>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card cr"><h2>中心線（CR）</h2><p class="crtext">${esc(e.cr)}</p></section>
+      <section class="card ev"><h2>画像評価のポイント</h2><ul class="check">${e.crit.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></section>
+    </div>
+  </div>
+  <div class="tip"><b>ポイント</b>${esc(e.tip)}</div>
+  <nav class="pager">${pv?`<button data-id="${pv.id}"><small>← 前の撮影法</small>${esc(pv.n)}</button>`:'<span></span>'}${nx?`<button data-id="${nx.id}"><small>次の撮影法 →</small>${esc(nx.n)}</button>`:''}</nav>
+  <p class="note">撮影条件は成人標準体型・FPD（DR）を想定した参考値です。装置・体格・施設プロトコルにより調整し、最終的な条件設定は担当診療放射線技師の判断に従ってください。生殖腺・水晶体などの防護、撮影部位の左右マーカーを忘れずに。</p>
+  </div>`;
+  $('#main').scrollTop=0;
+}
+function renderTable(){
+  let rows='',last='';
+  E.forEach(e=>{if(e.r!==last){last=e.r;rows+=`<tr class="sep"><td colspan="8">${REG[e.r]}</td></tr>`;}
+    rows+=`<tr class="rowlink" data-id="${e.id}" tabindex="0"><td><b>${esc(e.n)}</b><br><span class="en" style="font-size:11px;color:var(--muted)">${esc(e.en)}</span></td><td>${esc(e.ir)}</td><td class="num">${esc(e.sid)}</td><td>${esc(e.grid)}</td><td class="num">${esc(e.kv)}</td><td class="num">${esc(e.mas)}</td><td>${esc(e.br)}</td><td>${esc(e.cr)}</td></tr>`;});
+  $('#main').innerHTML=`<div class="wrap"><div class="title"><h1>プロトコル一覧表</h1><p class="use">全${E.length}手技の撮影条件。行を選ぶと撮影法の詳細とポジショニング図を表示します。</p></div>
+  <div class="tblwrap"><table><thead><tr><th>撮影法</th><th>IR</th><th>SID</th><th>グリッド</th><th>kV</th><th>mAs</th><th>呼吸</th><th>中心線（CR）</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h2 style="font-size:16px">略語・基準線</h2><div class="gloss">${GLOSS.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+  <p class="note">撮影条件は成人標準体型・FPD（DR）を想定した参考値です。施設の装置・プロトコルを優先してください。</p></div>`;
+  $('#main').scrollTop=0;
+}
+function render(){
+  $('#tab-detail').setAttribute('aria-pressed',mode==='detail');$('#tab-list').setAttribute('aria-pressed',mode==='list');
+  renderList();mode==='list'?renderTable():renderDetail();
+}
+function go(id){location.hash=id;}
+function fromHash(){const h=location.hash.slice(1);if(h==='list'){mode='list';}else if(E.some(e=>e.id===h)){mode='detail';cur=h;}else{mode='detail';}render();}
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('.chip');if(c){region=c.dataset.r;renderChips();renderList();return;}
+  const it=ev.target.closest('[data-id]');if(it){go(it.dataset.id);if(window.innerWidth<900)$('#main').scrollIntoView({block:'start'});}
+});
+document.addEventListener('keydown',ev=>{const r=ev.target.closest&&ev.target.closest('tr.rowlink');if(r&&ev.key==='Enter')go(r.dataset.id);});
+$('#tab-detail').onclick=()=>go(cur);$('#tab-list').onclick=()=>go('list');
+$('#q').addEventListener('input',ev=>{query=ev.target.value;renderList();});
+window.addEventListener('hashchange',fromHash);
+renderChips();fromHash();
+</script>
+<script>
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
