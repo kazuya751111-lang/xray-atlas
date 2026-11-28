@@ -17,7 +17,8 @@
 :root{
   --bg:#eef2f5; --surface:#ffffff; --ink:#15202a; --muted:#5a6977; --line:#d3dbe2;
   --accent:#1c5d88; --accent-soft:#e2edf5; --ray:#d0731f;
-  --body:#dfe6ec; --outline:#6b7d8f; --ir:#8b9fb2; --irfill:#f4f7f9; --table:#e7ecf0;
+  --body:#e4ebf1; --outline:#5f7387; --ir:#7f96ab; --irfill:#f2f6f9; --table:#eef2f5;
+  --bone:#ffffff; --boneline:#9fb0c0; --hl:#f8dcbc;
   --ok:#2f7d55;
   --display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
   --text:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
@@ -28,14 +29,16 @@
   :root:not([data-theme="light"]){
     --bg:#0e141a; --surface:#16202a; --ink:#e4ebf1; --muted:#92a2b1; --line:#283643;
     --accent:#6fb3df; --accent-soft:#1b2d3c; --ray:#f0a14e;
-    --body:#334250; --outline:#9db0c2; --ir:#5f7487; --irfill:#1b2631; --table:#1d2833;
+    --body:#2e3c49; --outline:#9db0c2; --ir:#62798e; --irfill:#1b2631; --table:#1a242e;
+    --bone:#d7e0e8; --boneline:#7d90a3; --hl:#8a5a2b;
     --ok:#62c08f; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0e141a; --surface:#16202a; --ink:#e4ebf1; --muted:#92a2b1; --line:#283643;
   --accent:#6fb3df; --accent-soft:#1b2d3c; --ray:#f0a14e;
-  --body:#334250; --outline:#9db0c2; --ir:#5f7487; --irfill:#1b2631; --table:#1d2833;
+  --body:#2e3c49; --outline:#9db0c2; --ir:#62798e; --irfill:#1b2631; --table:#1a242e;
+    --bone:#d7e0e8; --boneline:#7d90a3; --hl:#8a5a2b;
   --ok:#62c08f; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -95,7 +98,8 @@ figcaption{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:1
 .sw.f{border:1.5px dashed var(--accent);background:var(--accent-soft)}
 .sw.r{height:3px;background:var(--ray)}
 .sw.i{background:var(--irfill);border:1.5px solid var(--ir)}
-.figtitle{font-family:var(--display);font-size:13px;font-weight:700}
+.figtitle{font-family:var(--display);font-size:13px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pose{font-family:var(--text);font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:4px}
 
 .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -133,6 +137,37 @@ tr.sep td{background:var(--bg);font-family:var(--display);font-weight:700;color:
 .gloss b{font-family:var(--mono);color:var(--accent);margin-right:6px}
 
 /* svg */
+.skin .o{fill:var(--outline);stroke:var(--outline);stroke-width:2.2;stroke-linejoin:round}
+.skin .f{fill:var(--body)}
+.skel{opacity:.82}
+.bones .o{fill:var(--boneline);stroke:var(--boneline);stroke-width:1.1;stroke-linejoin:round}
+.bones .f{fill:var(--bone)}
+.bones.hl .o{fill:var(--ray);stroke:var(--ray);stroke-width:1.6}
+.bones.hl .f{fill:var(--hl)}
+.hole{fill:var(--body);stroke:var(--boneline);stroke-width:1}
+.rib{fill:none;stroke:var(--boneline);stroke-width:2.8;stroke-linecap:round}
+.rib2{fill:none;stroke:var(--bone);stroke-width:1.3;stroke-linecap:round}
+.clav{fill:none;stroke:var(--boneline);stroke-width:3.4;stroke-linecap:round}
+.vb{fill:var(--bone);stroke:var(--boneline);stroke-width:.9}
+.irp{fill:var(--irfill);stroke:var(--ir);stroke-width:1.4;opacity:.9}
+.call rect{fill:var(--surface);stroke:var(--ray);stroke-width:1.2;opacity:.96}
+.call text{font-family:var(--text);font-weight:700;fill:var(--ink)}
+.lead{fill:none;stroke:var(--ray);stroke-width:1.2}
+.tbe{stroke:var(--ir);stroke-width:1}
+.bucky{fill:var(--table);stroke:var(--ir);stroke-width:1}
+.eyel{fill:none;stroke:var(--outline);stroke-width:1.4}
+.dot2{fill:var(--accent)}
+.legx{fill:var(--body);stroke:var(--outline);stroke-width:1.2;stroke-dasharray:3 2;opacity:.85}
+.beam{fill:var(--ray);opacity:.13}
+.arc{fill:none;stroke:var(--ray);stroke-width:1.4}
+.dim{stroke:var(--muted);stroke-width:1}
+.ahd{fill:var(--muted)}
+.floor{stroke:var(--line);stroke-width:1.5}
+.tslab{fill:var(--ir);opacity:.75}
+.tleg{fill:var(--ir);opacity:.45}
+.tray{fill:var(--table);stroke:var(--ir);stroke-width:1}
+.coll{fill:var(--accent-soft);stroke:var(--ink);stroke-width:1.2}
+.focal{fill:var(--ray)}
 .bd{fill:var(--body);stroke:var(--outline);stroke-width:1.6;stroke-linejoin:round}
 .bdo{fill:var(--outline);stroke:var(--outline);stroke-width:3.2;stroke-linejoin:round}
 .bdi{fill:var(--body);stroke:none}
@@ -511,202 +546,360 @@ const E=[
 ];
 const GLOSS=[['OML','眼窩外耳孔線（眼窩外角と外耳孔を結ぶ線）'],['IOML','眼窩下外耳孔線（眼窩下縁と外耳孔）'],['MML','オトガイ外耳孔線（オトガイ部と外耳孔）'],['MSP','正中矢状面'],['IPL','瞳孔間線'],['CR','中心線（照射野中心を通るX線）'],['SID','線源–受像面間距離'],['OID','被写体–受像面間距離'],['IR','受像器（FPD・IP）'],['AEC','自動露出制御'],['ASIS','上前腸骨棘'],['RPO / LPO','右／左後斜位（背面がIR側）'],['RAO / LAO','右／左前斜位（前面がIR側）'],['MP','中手（足）指節関節']];
 
-/* ===================== DRAWING ===================== */
+/* ===================== DRAWING (v2) ===================== */
 const R2D=180/Math.PI;
 const rotP=([x,y],[cx,cy],deg)=>{const t=deg/R2D,c=Math.cos(t),s=Math.sin(t);return [cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];};
 const f1=n=>Math.round(n*10)/10;
-function limb(pts,w){const p=pts.map(a=>a.map(f1).join(',')).join(' ');return `<polyline points="${p}" class="lo" stroke-width="${w+3}"/><polyline points="${p}" class="lf" stroke-width="${w}"/>`;}
-const fld=f=>f?`<rect class="fld" x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}" rx="2" vector-effect="non-scaling-stroke"/>`:'';
-function crMark(c,k=1){if(!c)return'';const [x,y]=c,r=6*k,l=12*k;return `<g class="crm"><circle cx="${x}" cy="${y}" r="${r}" vector-effect="non-scaling-stroke"/><line x1="${x-l}" y1="${y}" x2="${x+l}" y2="${y}" vector-effect="non-scaling-stroke"/><line x1="${x}" y1="${y-l}" x2="${x}" y2="${y+l}" vector-effect="non-scaling-stroke"/></g>`;}
-const arrowDefs=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
-const M=p=>[300-p[0],p[1]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,s)=>[a[0]*s,a[1]*s];
+const nrm=a=>{const l=Math.hypot(a[0],a[1])||1;return [a[0]/l,a[1]/l];};
+const M=p=>[300-p[0],p[1]],Mp=P=>P.map(M);
+const NS='vector-effect="non-scaling-stroke"';
+function smooth(P,closed=true){
+  const n=P.length;const g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];
+  let d=`M${f1(P[0][0])},${f1(P[0][1])}`;
+  for(let i=0;i<(closed?n:n-1);i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    d+=`C${f1(p1[0]+(p2[0]-p0[0])/6)},${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)},${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])},${f1(p2[1])}`;}
+  return d+(closed?'Z':'');
+}
+function taper(P,W){
+  const n=P.length,L=[],R=[],w=i=>(W[i]??W[W.length-1])/2;
+  const dir=i=>nrm(sub(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)]));
+  for(let i=0;i<n;i++){const d=dir(i),no=[-d[1],d[0]];L.push(add(P[i],mul(no,w(i))));R.push(sub(P[i],mul(no,w(i))));}
+  return smooth([sub(P[0],mul(dir(0),w(0)*.8)),...L,add(P[n-1],mul(dir(n-1),w(n-1)*.8)),...R.reverse()]);
+}
+function ellP(cx,cy,rx,ry,rot=0){const P=[];for(let i=0;i<16;i++){const t=i/16*2*Math.PI;P.push(rotP([cx+rx*Math.cos(t),cy+ry*Math.sin(t)],[cx,cy],rot));}return smooth(P);}
+const bone=(a,b,w,w2)=>taper([a,b],[w,w2??w]);
+function solid(ds,cls='skin'){ds=ds.filter(Boolean);return `<g class="${cls}">${ds.map(d=>`<path class="o" d="${d}" ${NS}/>`).join('')}${ds.map(d=>`<path class="f" d="${d}"/>`).join('')}</g>`;}
+const holes=ds=>ds.map(d=>`<path class="hole" d="${d}" ${NS}/>`).join('');
+const fld=f=>f?`<rect class="fld" x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}" rx="2" ${NS}/>`:'';
+function crMark(c,k=1){if(!c)return'';const [x,y]=c,r=5.5*k,l=12*k;return `<g class="crm"><circle cx="${x}" cy="${y}" r="${f1(r)}" ${NS}/><line x1="${f1(x-l)}" y1="${y}" x2="${f1(x+l)}" y2="${y}" ${NS}/><line x1="${x}" y1="${f1(y-l)}" x2="${x}" y2="${f1(y+l)}" ${NS}/></g>`;}
+const arrowDefs=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker><marker id="${id}d" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ahd" d="M0,1 L9,5 L0,9 z"/></marker></defs>`;
+let NOTE='';const note=t=>{NOTE=t;return '';};
+const txt=(x,y,s,cls,k=1,anchor='start',extra='')=>`<text class="${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" style="font-size:${f1((cls==='t'?11:12)*k)}px" ${extra}>${s}</text>`;
 
+/* ---------- whole body: front ---------- */
+function legPts(legs){
+  if(legs==='frog')return {R:[[164,152],[190,182],[212,200],[190,222],[160,236]],W:[32,24,18,17,12]};
+  return {R:[[166,150],[167,188],[168,222],[168,252],[169,280]],W:[34,26,18,19,12]};
+}
+const ARMS={down:[[183,64],[192,92],[197,120],[200,146],[201,166]],akimbo:[[183,64],[200,84],[210,104],[198,122],[186,136]],up:[[183,62],[196,40],[200,20],[198,0],[196,-16]],abd:[[184,62],[206,62],[230,62],[254,61],[276,60]]};
+const AW=[20,16,14,13,11];
+function handAt(P){const a=P[3],b=P[4],d=nrm(sub(b,a));return taper([b,add(b,mul(d,11)),add(b,mul(d,22))],[12,13,8]);}
 function figFront(v){
-  const arms=v.arms||'down',legs=v.legs||'straight';let s='';
-  const L1=[[134,150],[132,222],[131,282]];
-  if(legs==='frog'){const fl=[[134,152],[88,198],[140,238]];s+=limb(fl,25)+limb(fl.map(M),25);}
-  else s+=limb(L1,25)+limb(L1.map(M),25)+`<ellipse class="bd" cx="129" cy="291" rx="12" ry="7"/><ellipse class="bd" cx="171" cy="291" rx="12" ry="7"/>`;
-  s+=limb([[150,40],[150,60]],15);
-  s+=`<path class="bd" d="M110,60 C122,54 178,54 190,60 L184,128 C183,138 186,146 188,158 L112,158 C114,146 117,138 116,128 Z"/>`;
-  const A={down:[[112,66],[102,122],[98,166]],akimbo:[[112,66],[86,106],[114,136]],up:[[112,64],[98,22],[104,-14]],abd:[[112,64],[66,62],[24,60]]};
-  const al=arms==='abdL'?A.abd:(A[arms]||A.down),ar=(arms==='abdL'?A.down:al).map(M);
-  s+=limb(al,15)+limb(ar,15);
-  [al,ar].forEach(a=>{const e=a[a.length-1];s+=`<circle class="bd" cx="${e[0]}" cy="${e[1]+(arms==='akimbo'?0:6)}" r="7.5"/>`;});
-  s+=`<ellipse class="bd" cx="150" cy="30" rx="16" ry="19"/>`;
-  s+=`<g class="sk"><ellipse cx="150" cy="92" rx="30" ry="35"/><line x1="150" y1="48" x2="150" y2="150" stroke-dasharray="3 3"/><path d="M118,142 Q150,126 182,142 L174,166 Q150,174 126,166 Z"/><path d="M150,60 L120,56 M150,60 L180,56"/><circle cx="134" cy="158" r="5"/><circle cx="166" cy="158" r="5"/>${legs==='frog'?'':'<circle cx="132" cy="222" r="5"/><circle cx="168" cy="222" r="5"/>'}</g>`;
+  const arms=v.arms||'down',legs=v.legs||'straight';const lp=legPts(legs);
+  const LR=lp.R,LL=Mp(LR);
+  let s=solid([taper(LR,lp.W),taper(LL,lp.W),legs==='frog'?ellP(154,240,10,6):ellP(171,289,11,7),legs==='frog'?ellP(146,240,10,6):ellP(129,289,11,7)]);
+  const R=[[158,40],[160,53],[170,56],[184,59],[192,66],[191,82],[186,102],[181,122],[183,138],[189,152],[188,166],[172,172]];
+  s+=solid([smooth([...R,[150,176],...Mp(R).reverse()]),ellP(150,28,16.5,19.5),ellP(133.5,30,2.6,4.5),ellP(166.5,30,2.6,4.5)]);
+  const ar=arms==='abdL'?ARMS.down:(ARMS[arms]||ARMS.down);const al=Mp(arms==='abdL'?ARMS.abd:ar);
+  s+=solid([taper(ar,AW),handAt(ar)])+solid([taper(al,AW),handAt(al)]);
+  if(!v.noskel)s+=skelFront(v,lp,ar,al);
   return s;
 }
+function limbBones(P,lat){ // P: shoulder..wrist (5 pts)
+  const sh=P[0],el=P[2],wr=P[4];const d=nrm(sub(wr,el)),no=[-d[1],d[0]];
+  return [ellP(sh[0],sh[1]+2,5,5.5),bone(add(sh,[0,3]),el,6,5),ellP(el[0],el[1],5,3.5),bone(add(el,mul(no,2.4)),add(wr,mul(no,2.4)),3.2,3.8),bone(sub(el,mul(no,2.4)),sub(wr,mul(no,2.4)),3,2.6)];
+}
+function legBones(L,lat){ // L: hip..ankle (5 pts) ; lat: +1 for screen-right leg
+  const hip=[L[0][0]-lat*4,L[0][1]+6],knee=L[2],ank=L[4];const d=nrm(sub(knee,hip)),no=[-d[1],d[0]];
+  const tro=[hip[0]+lat*9,hip[1]+5];
+  return [ellP(hip[0],hip[1],5.2,5.2),bone(hip,tro,5),ellP(tro[0],tro[1],4,5),taper([tro,add(knee,mul(d,-4))],[8,7]),ellP(knee[0],knee[1],7.5,4.5),bone(add(knee,mul(no,lat*5)),add(ank,mul(no,lat*5)),3,3),bone(add(knee,[0,4]),add(ank,[0,-2]),8,6)];
+}
+function skelFront(v,lp,ar,al){
+  let s='<g class="skel">';
+  s+=solid([ellP(150,24,12.5,13.5),taper([[139,27],[141,37],[150,42],[159,37],[161,27]],[3,3.6,4.2,3.6,3])],'bones');
+  s+=holes([ellP(145,24,3.2,3),ellP(155,24,3.2,3)]);
+  for(let i=0;i<10;i++){const y=60+i*6.3,w=[14,20,24,27,28,29,29,28,26,23][i],dr=9+i*.7;
+    [1,-1].forEach(sg=>{const x=a=>150+sg*a;s+=`<path class="rib" d="M${x(3)},${f1(y)} Q${x(w+7)},${f1(y-5)} ${x(w)},${f1(y+dr)}"/><path class="rib2" d="M${x(3)},${f1(y)} Q${x(w+7)},${f1(y-5)} ${x(w)},${f1(y+dr)}"/>`;});}
+  s+=`<path class="clav" d="M153,58 C162,53 172,58 183,57 M147,58 C138,53 128,58 117,57"/>`;
+  let sp='';for(let i=0;i<7;i++)sp+=`<rect class="vb" x="147" y="${f1(41+i*2.4)}" width="6" height="1.9" rx=".6" ${NS}/>`;
+  for(let i=0;i<12;i++){const w=8+i*.2;sp+=`<rect class="vb" x="${f1(150-w/2)}" y="${f1(58.5+i*5.5)}" width="${f1(w)}" height="4.5" rx="1" ${NS}/>`;}
+  for(let i=0;i<5;i++)sp+=`<rect class="vb" x="144" y="${f1(125+i*5)}" width="12" height="4.2" rx="1.2" ${NS}/>`;
+  s+=sp;
+  const PR=[[152,146],[160,137],[175,133],[187,138],[187,149],[179,157],[171,161],[165,169],[157,173],[152,171]];
+  s+=solid([smooth(PR),smooth(Mp(PR)),smooth([[143,148],[157,148],[155,160],[150,167],[145,160]])],'bones')+holes([ellP(161,166,4,3),ellP(139,166,4,3)]);
+  s+=solid([...legBones(lp.R,1),...legBones(Mp(lp.R),-1),...limbBones(ar,1),...limbBones(al,-1)],'bones');
+  return s+'</g>';
+}
+/* ---------- whole body: side (facing right) ---------- */
+const SARMS={up:[[152,66],[160,44],[164,24],[161,4],[158,-12]],fwd:[[152,66],[164,82],[178,98],[194,100],[208,100]],down:[[150,66],[150,92],[150,116],[152,140],[154,162]]};
 function figSide(v){
-  let s=limb([[150,152],[150,222],[152,282]],30)+`<ellipse class="bd" cx="164" cy="290" rx="20" ry="7"/>`;
-  s+=limb([[148,40],[150,62]],16);
-  s+=`<path class="bd" d="M132,58 C148,50 168,56 172,66 L174,118 C176,138 172,150 168,160 L132,160 C126,142 126,120 128,100 Z"/>`;
-  const A={up:[[150,66],[162,24],[152,-12]],fwd:[[150,66],[178,98],[210,100]],down:[[148,66],[148,118],[152,166]]};
-  s+=limb(A[v.arms||'down'],14);
-  s+=`<ellipse class="bd" cx="150" cy="30" rx="18" ry="19"/><path class="bd" d="M166,23 L176,34 L166,37 Z"/><ellipse class="ln" cx="145" cy="31" rx="3" ry="5"/>`;
-  s+=`<g class="sk"><path d="M143,48 Q133,100 145,156" stroke-dasharray="3 3"/><ellipse cx="153" cy="92" rx="18" ry="34"/></g>`;
-  return s;
+  const ar=SARMS[v.arms||'down'];
+  let s=solid([taper([[150,158],[150,190],[150,222],[151,252],[152,280]],[38,28,20,20,12]),taper([[146,286],[160,289],[176,290]],[11,10,8])]);
+  const T=[[157,40],[160,52],[168,60],[174,72],[176,88],[173,104],[174,120],[177,138],[173,154],[168,166],[150,170],[132,168],[125,156],[127,144],[131,130],[128,114],[126,96],[128,78],[134,64],[143,54],[144,42]];
+  s+=solid([smooth(T),ellP(151,28,18,19.5),smooth([[164,20],[171,28],[174,34],[167,36],[164,32]])]);
+  s+=solid([taper(ar,[18,15,13,12,10]),handAt(ar)]);
+  s+=`<path class="ln" d="M144,26 q-4,4 0,9" ${NS}/>`;
+  let k='<g class="skel">';
+  k+=solid([taper([[134,64],[142,62],[141,90],[134,94]],[3,4,4,3])],'bones');
+  k+=solid([ellP(148,25,15,16),taper([[140,34],[147,43],[160,43],[164,38]],[4,4.5,4,3])],'bones')+holes([ellP(160,24,4,4)]);
+  for(let i=0;i<9;i++){const y=62+i*7;k+=`<path class="rib" d="M142,${y} Q158,${y+1} 170,${y+11}"/><path class="rib2" d="M142,${y} Q158,${y+1} 170,${y+11}"/>`;}
+  const spine=[[144,42],[143,58],[139,74],[137,92],[139,110],[143,124],[147,138],[146,150]];
+  for(let i=0;i<24;i++){const t=i/24*(spine.length-1),j=Math.floor(t),u=t-j,a=spine[j],b=spine[Math.min(j+1,spine.length-1)];const p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*R2D-90;const w=i<7?6:i<19?8:10;
+    k+=`<rect class="vb" x="${f1(p[0]-w/2)}" y="${f1(p[1]-1.8)}" width="${w}" height="${i<7?2.1:4.2}" rx="1" transform="rotate(${f1(ang)} ${f1(p[0])} ${f1(p[1])})" ${NS}/>`;}
+  k+=solid([taper([[145,150],[141,160],[138,168]],[9,6,3]),taper([[171,66],[173,106]],[4,3.5]),smooth([[136,136],[154,134],[161,146],[157,160],[147,166],[137,156]]),ellP(150,159,5,5),taper([[150,160],[151,218]],[9,8]),ellP(151,221,7,5.5),ellP(160,219,3.5,5)],'bones');
+  k+=solid([bone([146,228],[147,276],3),bone([152,226],[152,278],8,6),...limbBones(ar,1)],'bones');
+  return v.noskel?s:s+k+'</g>';
 }
-function bodyScene(v,side){
-  const z=v.zoom;const k=z?Math.max(z[2],z[3])/300:1;
-  const inner=(side?figSide:figFront)(v)+fld(v.field)+crMark(v.cr,k);
+function callout(cr,text,vb,k){
+  if(!cr||!text)return'';
+  const lines=[];let t=text;while(t.length){lines.push(t.slice(0,12));t=t.slice(12);if(lines.length===2&&t.length){lines[1]=lines[1].slice(0,11)+'…';break;}}
+  const fs=11.5*k,w=Math.max(...lines.map(l=>l.length))*fs*1.0+12*k,h=lines.length*fs*1.35+8*k;
+  const right=cr[0]<vb[0]+vb[2]*.5;
+  const x=right?vb[0]+vb[2]-w-6*k:vb[0]+6*k;const up=cr[1]>vb[1]+vb[3]*.5;let y=up?vb[1]+6*k:vb[1]+vb[3]-h-6*k;
+  const ax=right?x:x+w,ay=y+h/2;
+  let s=`<g class="call"><polyline points="${f1(cr[0])},${f1(cr[1])} ${f1(ax)},${f1(ay)}" class="lead" ${NS}/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(4*k)}" ${NS}/>`;
+  lines.forEach((l,i)=>{s+=`<text x="${f1(x+6*k)}" y="${f1(y+4*k+fs*(i+1)*1.22)}" style="font-size:${f1(fs)}px">${l}</text>`;});
+  return s+'</g>';
+}
+function bodyScene(v,side,lab){
+  const z=v.zoom;const k=z?Math.max(z[2],z[3])/300:1.15;
+  let ir='';if(v.field&&!v.lie){const f=v.field,m=6*(z?k:1);ir=`<rect class="irp" x="${f1(f[0]-m)}" y="${f1(f[1]-m)}" width="${f1(f[2]+2*m)}" height="${f1(f[3]+2*m)}" rx="3" ${NS}/>`;}
+  const inner=ir+(side?figSide:figFront)(v)+fld(v.field)+crMark(v.cr,z?k:1);
   if(v.lie){
-    const vb=z?[z[1],300-z[0]-z[2],z[3],z[2]]:[-20,0,320,300];
-    return {vb,svg:`<rect class="table" x="-40" y="${side?90:86}" width="380" height="${side?128:128}" rx="6"/>${z?'':'<text class="t" x="-14" y="16">撮影台（上方から見た図）　← 頭側</text>'}<g transform="rotate(-90 150 150)">${inner}</g>`};
+    const vb=z?[z[1],300-z[0]-z[2],z[3],z[2]]:[-30,-40,360,380];const kk=z?k:1.15;
+    const cr=v.cr?[v.cr[1],300-v.cr[0]]:null;
+    let tb=`<rect class="table" x="-60" y="${side?96:82}" width="420" height="${side?110:136}" rx="8"/><line class="tbe" x1="-60" y1="${side?96:82}" x2="360" y2="${side?96:82}" ${NS}/>`;
+    if(v.field){const f=v.field,m=6*(z?k:1);tb+=`<rect class="irp" x="${f1(f[1]-m)}" y="${f1(300-f[0]-f[2]-m)}" width="${f1(f[3]+2*m)}" height="${f1(f[2]+2*m)}" rx="3" ${NS}/>`;}
+    const head=z?'':txt(-24,-24,'撮影台を上から見た図　← 頭側','t',1);
+    return {vb,svg:`${tb}${head}<g transform="rotate(-90 150 150)">${(side?figSide:figFront)(v)+fld(v.field)}</g>${crMark(cr,z?k:1)}${callout(cr,lab,vb,kk)}`};
   }
-  return {vb:z||[0,-20,300,320],svg:inner};
+  const vb=z||[-70,-24,440,326];
+  return {vb,svg:inner+callout(v.cr,lab,vb,z?k:1.15)};
 }
 
-/* head – lateral profile */
+/* ---------- head: lateral profile ---------- */
 const HL={eam:[128,140],canthus:[186,126],infra:[190,137],mentum:[206,200],nasion:[214,114],acanthion:[217,160],glabella:[212,102]};
-const FACE='M196,66 Q214,92 213,112 L216,124 Q222,140 232,152 L216,158 L218,170 L210,176 L213,192 Q204,212 176,210 L140,192 Z';
-const FACEP=[[196,66],[213,112],[216,124],[232,152],[216,158],[218,170],[210,176],[213,192],[176,210],[140,192]];
-function headLat(v){
-  const base=Math.atan2(140-126,186-128)*R2D;
-  const rot=base-(v.oml||0);
-  const P=p=>rotP(p,HL.eam,rot);
+const FACEP=[[192,58],[206,78],[213,100],[210,114],[214,124],[224,140],[233,152],[228,157],[217,160],[221,168],[215,175],[219,183],[216,196],[206,206],[188,212],[166,208],[146,198],[140,180]];
+function headSkin(){return solid([taper([[146,190],[150,240],[156,300]],[58,60,66]),ellP(140,118,70,76),smooth(FACEP),smooth([[136,128],[124,124],[116,134],[118,152],[128,160],[136,150]])]);}
+function headSkull(){
+  let s='<g class="skel">'+solid([ellP(140,116,63,69)],'bones')+holes([ellP(141,119,56,62)]);
+  s+=solid([smooth([[176,128],[200,128],[212,140],[214,160],[206,170],[184,168],[170,152]]),taper([[136,146],[140,170],[150,190],[176,200],[202,196]],[10,10,10,10,9]),taper([[209,114],[221,138]],[3.5,2])],'bones');
+  s+=holes([ellP(193,122,10.5,10)])+`<path class="ln" d="M144,121 q6,7 12,0" ${NS}/><rect class="vb" x="196" y="168" width="12" height="9" rx="2" ${NS}/></g>`;
+  return s;
+}
+function headLat(v,lab){
+  const base=Math.atan2(140-126,186-128)*R2D,rot=base-(v.oml||0);const P=p=>rotP(p,HL.eam,rot);
   const pts=FACEP.map(P);for(let i=0;i<36;i++){const t=i/36*2*Math.PI;pts.push(P([140+70*Math.cos(t),118+76*Math.sin(t)]));}
-  const xs=pts.map(p=>p[0]),right=v.ir!=='left';
-  const tx=right?250-Math.max(...xs):50-Math.min(...xs);
+  const xs=pts.map(p=>p[0]),right=v.ir!=='left';const tx=right?246-Math.max(...xs):54-Math.min(...xs);
   const W=p=>{const q=P(p);return [q[0]+tx,q[1]];};
-  const lk={oml:'canthus',iom:'infra',mml:'mentum'}[v.line||'oml'];
-  const a=HL.eam,b=HL[lk],d=[b[0]-a[0],b[1]-a[1]],dl=Math.hypot(...d),u=[d[0]/dl,d[1]/dl];
-  const l1=[a[0]-u[0]*24,a[1]-u[1]*24],l2=[b[0]+u[0]*40,b[1]+u[1]*40];
-  const head=`<path class="bdo" d="${FACE}"/><ellipse class="bdo" cx="140" cy="118" rx="70" ry="76"/><path class="bdi" d="${FACE}"/><ellipse class="bdi" cx="140" cy="118" rx="70" ry="76"/>`;
-  let s=`<rect class="ir" x="${right?250:42}" y="8" width="8" height="262" rx="2"/><text class="tb" x="${right?246:62}" y="22" text-anchor="${right?'end':'start'}">IR</text>`;
-  s+=`<g transform="translate(${f1(tx)} 0) rotate(${f1(rot)} 128 140)">${limb([[146,196],[154,300]],56)}${head}<ellipse class="ln" cx="128" cy="140" rx="8" ry="13"/><ellipse class="eye" cx="192" cy="124" rx="6" ry="3.5"/><path class="ln" d="M206,200 Q196,206 180,204"/><line class="refl" x1="${f1(l1[0])}" y1="${f1(l1[1])}" x2="${f1(l2[0])}" y2="${f1(l2[1])}" vector-effect="non-scaling-stroke"/><circle class="dot" cx="128" cy="140" r="2.5"/></g>`;
-  const T=W(HL[v.tg||'nasion']);const sx=right?1:-1,ca=(v.ca||0)/R2D;const dir=[sx*Math.cos(ca),Math.sin(ca)];
-  const sX=right?4:296,irX=right?250:50;
-  const Ls=(T[0]-sX)/dir[0],Le=(irX-T[0])/dir[0];
-  const S=[T[0]-Ls*dir[0],T[1]-Ls*dir[1]],En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
-  if(v.ca){const rl=right?[S[0]+70,S[1]]:[S[0]-70,S[1]];s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(rl[0])}" y2="${f1(rl[1])}"/>`;}
-  s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="4"/>`;
-  const L2=W(l2);
-  s+=`<text class="ta" x="${f1(Math.min(Math.max(L2[0],20),280))}" y="${f1(Math.min(Math.max(L2[1]-8,30),270))}" text-anchor="middle">${(v.line||'oml').toUpperCase().replace('IOM','IOML')}</text>`;
-  s+=`<text class="tr" x="${right?10:290}" y="${f1(S[1]-10)}" text-anchor="${right?'start':'end'}">CR ${v.ca?'尾側'+v.ca+'°':'垂直'}</text>`;
-  s+=`<text class="t" x="150" y="290" text-anchor="middle">側面から見た配置：${v.rel||''}</text>`;
-  return {vb:[0,0,300,300],svg:s};
+  const lk={oml:'canthus',iom:'infra',mml:'mentum'}[v.line||'oml'];const a=HL.eam,b=HL[lk],u=nrm(sub(b,a));
+  const l1=sub(a,mul(u,26)),l2=add(b,mul(u,46));
+  const irx=right?248:40;
+  let s=`<rect class="bucky" x="${right?256:24}" y="2" width="20" height="290" rx="3"/><rect class="ir" x="${irx}" y="14" width="12" height="266" rx="2" ${NS}/>${txt(right?244:66,28,'IR','tb',1,right?'end':'start')}`;
+  s+=`<g transform="translate(${f1(tx)} 0) rotate(${f1(rot)} 128 140)">${headSkin()}<path class="ln" d="M132,126 C120,124 116,140 120,152 C124,160 132,156 134,148" ${NS}/>${headSkull()}<path class="eyel" d="M186,124 q7,-5 13,0" ${NS}/><line class="refl" x1="${f1(l1[0])}" y1="${f1(l1[1])}" x2="${f1(l2[0])}" y2="${f1(l2[1])}" ${NS}/><circle class="dot2" cx="128" cy="140" r="3"/></g>`;
+  const T=W(HL[v.tg||'nasion']);const sx=right?1:-1,ca=(v.ca||0)/R2D,dir=[sx*Math.cos(ca),Math.sin(ca)];
+  const sX=right?-2:302,irX=right?248:52;const Ls=(T[0]-sX)/dir[0],Le=(irX-T[0])/dir[0];
+  const S=sub(T,mul(dir,Ls)),En=add(T,mul(dir,Le));
+  if(v.ca){const rl=right?[S[0]+80,S[1]]:[S[0]-80,S[1]];s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(rl[0])}" y2="${f1(rl[1])}" ${NS}/>`;}
+  s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)" ${NS}/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="4.5"/>`;
+  const L2=W(l2),E=W(HL.eam);
+  s+=txt(Math.min(Math.max(L2[0],24),276),Math.min(Math.max(L2[1]-8,40),262),(v.line||'oml').toUpperCase().replace('IOM','IOML'),'ta',1,'middle');
+  s+=txt(E[0],E[1]+24,'外耳孔','t',1,'middle');
+  s+=txt(right?6:294,S[1]-10,`CR ${v.ca?'尾側'+v.ca+'°':'水平（IRに垂直）'}`,'tr',1,right?'start':'end');
+  s+=callout(T,lab,[0,150,300,126],1);
+  s+=txt(150,296,`側面から見た配置：${v.rel||''}`,'t',1,'middle');
+  return {vb:[0,0,300,302],svg:s};
 }
-/* head – frontal */
-function headFront(v){
-  let s='';
-  if(v.mode==='lat')s+=`<rect class="ir" x="218" y="10" width="8" height="250" rx="2"/><text class="tb" x="232" y="24">IR</text>`;
-  s+=limb([[150,180],[150,300]],62)+`<ellipse class="bd" cx="90" cy="124" rx="8" ry="14"/><ellipse class="bd" cx="210" cy="124" rx="8" ry="14"/><ellipse class="bd" cx="150" cy="118" rx="60" ry="74"/>`;
-  s+=`<ellipse class="eye" cx="126" cy="108" rx="9" ry="4.5"/><ellipse class="eye" cx="174" cy="108" rx="9" ry="4.5"/><path class="ln" d="M150,112 L142,140 L158,140"/>`;
-  if(v.mode==='open')s+=`<ellipse class="mouth" cx="150" cy="168" rx="17" ry="13"/><line class="ln" x1="136" y1="157" x2="164" y2="157"/>`;else s+=`<path class="ln" d="M136,162 Q150,168 164,162"/>`;
+/* ---------- head: frontal ---------- */
+function headFront(v,lab){
+  const open=v.mode==='open';let s='';
+  if(v.mode==='lat')s+=`<rect class="bucky" x="226" y="2" width="20" height="276" rx="3"/><rect class="ir" x="218" y="10" width="12" height="260" rx="2" ${NS}/>${txt(232,22,'IR','tb')}`;
+  s+=solid([taper([[150,180],[150,240],[150,300]],[62,66,80]),ellP(150,118,60,74),ellP(90,124,8,14),ellP(210,124,8,14)]);
+  s+='<g class="skel">'+solid([ellP(150,110,54,62)],'bones')+holes([ellP(150,104,48,52)]);
+  s+=solid([smooth([[112,118],[188,118],[186,150],[170,160],[130,160],[114,150]]),taper([[106,134],[110,168],[128,190+(open?12:0)],[150,197+(open?12:0)],[172,190+(open?12:0)],[190,168],[194,134]],[8,9,9,9,9,9,8])],'bones');
+  s+=holes([ellP(127,113,13,11),ellP(173,113,13,11),smooth([[150,124],[158,142],[150,146],[142,142]])]);
+  if(open){s+=`<path class="mouth" d="${ellP(150,170,19,14)}"/>`+solid([ellP(136,173,7,5),ellP(164,173,7,5),taper([[150,184],[150,163]],[11,7])],'bones hl');}
+  else s+=`<rect class="vb" x="136" y="154" width="28" height="8" rx="2" ${NS}/>`;
+  s+='</g>';
   if(v.mode==='lat'){
-    s+=`<line class="refl" x1="150" y1="30" x2="150" y2="210"/><text class="ta" x="150" y="24" text-anchor="middle">MSP ∥ IR</text>`;
-    s+=`<line class="refl" x1="96" y1="108" x2="204" y2="108"/><text class="ta" x="34" y="104">IPL ⊥ IR</text>`;
-    s+=`<line class="ray" x1="6" y1="116" x2="216" y2="116" marker-end="url(#ahm)"/><circle class="dot" cx="150" cy="116" r="4"/><text class="tr" x="8" y="262">CR 垂直（外耳孔上2 cm）</text>`;
-    s+=`<text class="t" x="150" y="290" text-anchor="middle">正面から見た配置：撮影側の側頭部をIRに付ける</text>`;
+    s+=`<line class="refl" x1="150" y1="30" x2="150" y2="212" ${NS}/>${txt(150,24,'MSP ∥ IR','ta',1,'middle')}`;
+    s+=`<line class="refl" x1="92" y1="113" x2="208" y2="113" ${NS}/>${txt(24,132,'IPL ⊥ IR','ta')}`;
+    s+=`<line class="ray" x1="4" y1="104" x2="216" y2="104" marker-end="url(#ahm)" ${NS}/><circle class="dot" cx="150" cy="104" r="4.5"/>${txt(6,94,'CR 水平','tr')}`;
+    s+=callout([150,104],lab,[0,150,300,126],1)+txt(150,296,'正面から見た配置：撮影側の側頭部をIRに付ける','t',1,'middle');
   } else {
-    s+=fld([114,144,72,50])+crMark([150,168]);
-    s+=`<text class="t" x="150" y="290" text-anchor="middle">最大開口・上顎切歯下縁–乳様突起先端線をIRに垂直</text>`;
+    s+=fld([114,146,72,50])+crMark([150,172])+callout([150,172],'CR：開口部の中心（環軸椎）',[0,0,300,276],1);
+    s+=txt(150,296,'最大開口・上顎切歯下縁–乳様突起先端線をIRに垂直','t',1,'middle');
   }
-  return {vb:[0,0,300,300],svg:s};
+  return {vb:[0,0,300,302],svg:s};
 }
-/* hand */
-function handPA(){return limb([[150,312],[150,214]],46)+limb([[126,130],[114,50]],15)+limb([[143,126],[141,38]],15)+limb([[159,126],[166,44]],15)+limb([[175,134],[190,70]],14)+limb([[120,196],[94,164],[82,134]],17)+`<rect class="bd" x="112" y="118" width="76" height="104" rx="20"/><path class="ln" d="M118,196 Q112,176 116,150"/>`;}
-function handScene(v){
-  let s=`<rect class="ir" x="46" y="12" width="208" height="280" rx="4"/><text class="t" x="52" y="286">IR（台上）</text>`;const p=v.pose;let f,c;
-  if(p==='pa'||p==='wrist'){s+=handPA();f=p==='pa'?[72,22,156,214]:[100,176,100,100];c=p==='pa'?[143,128]:[150,224];}
-  else if(p==='obl'){s+=`<path class="pad" d="M100,60 L132,60 L132,200 L100,200 Z"/><text class="ta" x="58" y="40">母指側45°挙上（補助具）</text><g transform="translate(150 0) scale(0.72 1) translate(-150 0)">${handPA()}</g>`;f=[86,22,128,214];c=[145,128];}
-  else if(p==='lat'||p==='wristLat'){s+=limb([[150,312],[150,214]],34)+limb([[150,128],[146,42]],15)+limb([[153,128],[152,44]],15)+limb([[156,130],[158,48]],15)+limb([[159,134],[164,56]],14)+`<rect class="bd" x="134" y="116" width="32" height="106" rx="14"/>`+limb([[164,198],[192,160],[204,128]],16)+`<text class="ta" x="58" y="40">尺側をIRに・母指を上</text>`;f=p==='lat'?[96,22,128,214]:[106,176,90,100];c=p==='lat'?[150,126]:[150,224];}
-  else if(p==='scaph'){s+=`<g transform="rotate(16 150 222)">${handPA()}</g><text class="ta" x="58" y="40">最大尺屈</text>`;f=[102,174,96,88];c=[140,212];}
-  s+=fld(v.field||f)+crMark(v.cr||c);
-  return {vb:[30,0,240,300],svg:s};
+/* ---------- hand ---------- */
+const FING=[[[126,130],[122,104],[119,80],[117,56]],[[144,126],[143,98],[142,72],[141,42]],[[162,128],[164,102],[166,78],[168,52]],[[179,138],[184,116],[189,98],[193,80]]];
+function handPA(hl){
+  const sk=solid([taper([[150,320],[150,268],[150,226]],[50,47,44]),smooth([[114,226],[110,186],[114,140],[124,124],[180,128],[190,150],[189,190],[184,226]]),...FING.map(f=>taper(f,[17,15,13,11])),taper([[118,208],[100,184],[90,164],[84,140]],[20,17,15,12])]);
+  let b='<g class="skel">';
+  b+=solid([bone([134,320],[134,236],16,18),bone([168,320],[168,236],10,11)],'bones');
+  const carp=[[132,218],[146,220],[160,220],[172,216],[134,204],[146,204],[158,204],[170,206]];
+  b+=solid(carp.map((c,i)=>ellP(c[0],c[1],6,i<4?5:4.5)),'bones');
+  if(hl==='scaph')b+=solid([ellP(132,214,7,6.5,-20)],'bones hl');
+  if(hl==='carp')b+=solid(carp.map((c,i)=>ellP(c[0],c[1],6,i<4?5:4.5)),'bones hl');
+  const bases=[[133,198],[146,198],[158,198],[170,200]];
+  b+=solid([...FING.map((f,i)=>bone(bases[i],f[0],7,6)),...FING.flatMap(f=>[bone(add(f[0],[0,-3]),add(f[1],[0,2]),6,5),bone(f[1],add(f[2],[0,2]),5,4.5),bone(f[2],add(f[3],[0,4]),4.5,4)]),bone([124,206],[102,182],7,6),bone([100,180],[90,162],6,5),bone([89,160],[85,144],5,4)],'bones');
+  return sk+b+'</g>';
 }
-/* arm */
-function armScene(v){
-  let s=`<rect class="ir" x="62" y="0" width="176" height="300" rx="4"/>`,f,c;
-  if(v.pose==='ap'){s+=limb([[150,-20],[150,152]],40)+limb([[150,152],[150,262]],32)+`<rect class="bd" x="124" y="254" width="52" height="60" rx="16"/><circle class="sk" cx="126" cy="146" r="5"/><circle class="sk" cx="174" cy="146" r="5"/><text class="ta" x="68" y="18">回外位（手掌が上）</text>`;f=[106,104,88,96];c=[150,154];}
-  else {s+=limb([[-20,178],[150,178]],40)+limb([[150,178],[150,46]],32)+limb([[164,40],[186,14]],12)+`<rect class="bd" x="136" y="-8" width="28" height="60" rx="12"/><text class="ta" x="176" y="270" text-anchor="middle">肘90°屈曲・母指を上</text>`;f=[106,134,88,88];c=[150,178];}
-  s+=fld(v.field||f)+crMark(v.cr||c);
-  return {vb:[40,0,220,300],svg:s};
+function handScene(v,lab){
+  let s=`<rect class="table" x="-20" y="-20" width="340" height="340"/><rect class="ir" x="40" y="10" width="220" height="290" rx="4" ${NS}/>`;const p=v.pose;let f,c;
+  if(p==='pa'||p==='wrist'){s+=handPA(p==='wrist'?'carp':'');f=p==='pa'?[70,22,160,214]:[100,176,100,104];c=p==='pa'?[144,128]:[150,222];}
+  else if(p==='obl'){s+=`<path class="pad" d="M88,64 L130,52 L134,206 L94,214 Z" ${NS}/>`+`<g transform="translate(150 0) scale(0.7 1) translate(-150 0)">${handPA()}</g>`+note('母指側を45°挙上（補助具に乗せる）');f=[84,22,132,214];c=[146,128];}
+  else if(p==='lat'||p==='wristLat'){
+    const fg=[[[150,126],[149,96],[147,70],[146,42]],[[154,128],[153,98],[152,72],[152,46]],[[157,130],[157,102],[158,78],[158,52]],[[160,134],[162,110],[164,90],[165,70]]];
+    s+=solid([taper([[150,320],[150,268],[150,226]],[40,38,36]),smooth([[136,226],[132,186],[136,140],[142,122],[164,126],[168,160],[168,200],[164,226]]),...fg.map(q=>taper(q,[16,14,12,10]))]);
+    s+='<g class="skel">'+solid([bone([148,320],[148,232],14,17),bone([153,320],[153,234],9,10),ellP(150,214,9,8),ellP(152,202,8,6),...fg.map(q=>bone([152,196],q[0],7,6)),...fg.flatMap(q=>[bone(q[0],q[1],6,5),bone(q[1],q[2],5,4.5),bone(q[2],add(q[3],[0,4]),4.5,4)])],'bones');
+    if(p==='wristLat')s+=solid([ellP(150,214,9,8)],'bones hl');
+    s+='</g>'+solid([taper([[162,206],[180,184],[194,160],[204,132]],[20,17,15,12])])+'<g class="skel">'+solid([bone([164,204],[184,180],7,6),bone([186,176],[196,156],6,5),bone([197,152],[203,136],5,4)],'bones')+'</g>'+note('尺側をIRに・母指を上');
+    f=p==='lat'?[96,22,132,214]:[106,176,90,104];c=p==='lat'?[150,128]:[150,222];}
+  else if(p==='scaph'){s+=`<g transform="rotate(16 150 222)">${handPA('scaph')}</g>`+note('最大尺屈（舟状骨を強調）');f=[100,172,100,92];c=[138,212];}
+  s+=fld(v.field||f)+crMark(v.cr||c)+callout(v.cr||c,lab,[20,0,260,300],1);
+  return {vb:[20,0,260,302],svg:s};
 }
-/* leg (lateral recumbent / skyline) */
-function legScene(v){
-  const p=v.pose;let s='',f,c,vb=[0,30,300,240];
+/* ---------- arm ---------- */
+function armScene(v,lab){
+  let s=`<rect class="table" x="-20" y="-20" width="340" height="340"/><rect class="ir" x="62" y="0" width="176" height="300" rx="4" ${NS}/>`,f,c;
+  if(v.pose==='ap'){
+    s+=solid([taper([[150,-30],[150,60],[150,150]],[48,44,40]),taper([[150,150],[150,210],[150,262]],[40,36,30]),smooth([[124,256],[176,256],[180,290],[150,300],[120,290]])]);
+    s+='<g class="skel">'+solid([bone([150,-30],[150,138],13,12),smooth([[134,136],[166,136],[172,150],[160,158],[140,158],[128,150]]),bone([136,160],[132,262],8,11),bone([160,158],[166,262],8,6)],'bones')+solid([smooth([[134,136],[166,136],[172,150],[160,158],[140,158],[128,150]])],'bones hl')+'</g>'+note('回外位（手掌が上）');
+    f=[106,104,88,96];c=[150,154];}
+  else{
+    s+=solid([taper([[-30,178],[60,178],[150,178]],[48,44,40]),taper([[150,178],[150,110],[150,46]],[40,36,30]),taper([[150,44],[150,22],[150,0]],[30,30,26]),taper([[162,40],[174,26],[184,14]],[11,10,8])]);
+    s+='<g class="skel">'+solid([bone([-30,180],[136,178],13,12),bone([144,170],[144,46],8,10),bone([156,176],[156,48],8,6),smooth([[160,178],[170,186],[162,196],[150,196]])],'bones')+solid([ellP(140,178,11,11)],'bones hl')+'</g>'+note('肘90°屈曲・母指を上');
+    f=[106,134,88,88];c=[150,178];}
+  s+=fld(v.field||f)+crMark(v.cr||c)+callout(v.cr||c,lab,[40,0,220,300],1);
+  return {vb:[40,0,220,302],svg:s};
+}
+/* ---------- leg ---------- */
+function legScene(v,lab){
+  const p=v.pose;let s='',f,c,vb=[-20,40,340,220];
   if(p==='sky'){
-    s+=`<rect class="table" x="-10" y="250" width="320" height="16"/><path class="pad" d="M110,250 L170,190 L210,250 Z"/>`;
-    s+=limb([[10,238],[150,174]],46)+limb([[150,174],[236,244]],36)+limb([[240,246],[262,228]],16)+`<ellipse class="bd" cx="148" cy="152" rx="12" ry="7" transform="rotate(-25 148 152)"/>`;
-    s+=`<g transform="rotate(5 236 150)"><rect class="ir" x="232" y="96" width="9" height="104" rx="2"/></g><text class="tb" x="248" y="104">IR</text>`;
-    const T=[150,160],dir=[Math.cos(5/R2D),Math.sin(5/R2D)],S=[T[0]-140*dir[0],T[1]-140*dir[1]],En=[T[0]+82*dir[0],T[1]+82*dir[1]];
-    s+=`<line class="ref" x1="10" y1="${f1(238-140*Math.tan(-25/R2D)*-1)}" x2="10" y2="238" opacity="0"/>`;
-    s+=`<line class="ref" x1="${f1(T[0]-130*Math.cos(25/R2D))}" y1="${f1(T[1]+130*Math.sin(25/R2D))}" x2="${T[0]}" y2="${T[1]}"/>`;
-    s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4"/>`;
-    s+=`<text class="tr" x="14" y="${f1(S[1]-10)}">CR 大腿軸に対し30°</text><text class="ta" x="120" y="242">膝屈曲40–45°</text><text class="t" x="150" y="64" text-anchor="middle">側面から見た配置</text>`;
-    return {vb:[0,40,300,240],svg:s};
+    s+=`<rect class="table" x="-20" y="250" width="340" height="18"/><path class="pad" d="M104,250 L166,186 L214,250 Z" ${NS}/>`;
+    s+=solid([taper([[10,238],[80,206],[150,174]],[50,46,42]),taper([[150,174],[196,212],[236,244]],[40,34,28]),taper([[238,246],[252,238],[264,226]],[18,16,12])]);
+    s+='<g class="skel">'+solid([taper([[10,236],[138,178]],[15,14]),ellP(144,180,10,9),bone([158,186],[232,244],10,8),bone([150,192],[226,250],4,4)],'bones')+solid([ellP(146,160,11,6,-25)],'bones hl')+'</g>';
+    s+=`<g transform="rotate(5 236 150)"><rect class="ir" x="230" y="92" width="12" height="108" rx="2" ${NS}/></g>${txt(250,100,'IR','tb')}`;
+    const T=[150,165],dir=[Math.cos(5/R2D),Math.sin(5/R2D)],S=sub(T,mul(dir,140)),En=add(T,mul(dir,80));
+    s+=`<line class="ref" x1="${f1(T[0]-130*Math.cos(25/R2D))}" y1="${f1(T[1]+130*Math.sin(25/R2D))}" x2="${T[0]}" y2="${T[1]}" ${NS}/>`;
+    s+=`<path class="beam" d="M${f1(S[0])},${f1(S[1]-10)} L${f1(En[0])},${f1(En[1]-22)} L${f1(En[0])},${f1(En[1]+22)} L${f1(S[0])},${f1(S[1]+10)}Z"/><line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)" ${NS}/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4.5"/>`;
+    s+=txt(14,S[1]-16,'CR 大腿骨軸に対し30°','tr')+txt(112,244,'膝屈曲40–45°','ta')+txt(150,62,'側面から見た配置（膝蓋骨を強調）','t',1,'middle');
+    return {vb:[0,48,300,226],svg:s};
   }
-  s+=`<rect class="ir" x="-10" y="92" width="320" height="120" rx="4"/>`;
-  if(p==='kneeLat'||p==='femLat'){s+=limb([[-30,142],[150,150]],54)+limb([[150,150],[259,201]],40)+limb([[262,203],[270,168]],18)+`<ellipse class="bd" cx="164" cy="127" rx="10" ry="7"/><text class="ta" x="200" y="120">膝20–30°屈曲</text>`;
-    if(p==='kneeLat'){f=[106,104,90,94];c=[154,154];}else{f=[-4,112,170,76];c=[76,146];vb=[-20,30,320,240];}}
-  else {s+=limb([[-30,150],[120,150]],54)+limb([[120,150],[268,152]],40)+limb([[272,152],[280,112]],20)+`<ellipse class="bd" cx="130" cy="128" rx="10" ry="7"/>`;f=[110,122,180,58];c=[198,151];}
-  s+=`<text class="t" x="6" y="88">← 頭側　（患側を下にした側臥位・上方から見た図）</text>`;
-  s+=fld(v.field||f)+crMark(v.cr||c);
+  s+=`<rect class="table" x="-60" y="60" width="440" height="200"/><rect class="ir" x="-10" y="92" width="320" height="120" rx="4" ${NS}/>`;
+  if(p==='kneeLat'||p==='femLat'){
+    s+=solid([taper([[-40,140],[60,144],[150,150]],[60,54,46]),taper([[150,150],[206,176],[259,201]],[44,38,30]),taper([[262,203],[268,184],[272,166]],[22,18,14])]);
+    s+='<g class="skel">'+solid([taper([[-40,146],[138,150]],[17,16]),ellP(146,155,13,12),bone([148,172],[250,214],5,5),bone([158,160],[255,203],14,11)],'bones');
+    s+=solid([ellP(164,131,10,6.5,-10)],'bones hl')+'</g>'+note('膝20–30°屈曲');
+    if(p==='kneeLat'){f=[106,104,90,94];c=[154,154];}else{f=[-4,112,170,76];c=[76,146];}}
+  else{
+    s+=solid([taper([[-40,150],[40,150],[120,150]],[60,54,46]),taper([[120,150],[200,151],[268,152]],[44,36,28]),taper([[272,154],[278,132],[282,112]],[22,18,14])]);
+    s+='<g class="skel">'+solid([taper([[-40,152],[110,152]],[17,16]),ellP(118,154,12,11),bone([126,164],[262,160],5,5),bone([132,156],[266,155],14,10),ellP(130,130,9,6)],'bones')+'</g>';
+    f=[110,122,180,58];c=[198,151];}
+  s+=txt(-14,84,'← 頭側','t');NOTE=NOTE||'患側を下にした側臥位（上から見た図）';
+  s+=fld(v.field||f)+crMark(v.cr||c)+callout(v.cr||c,lab,vb,1.1);
   return {vb,svg:s};
 }
-/* foot */
-const FOOTDP='M120,252 C114,206 108,164 104,124 C102,100 110,84 126,80 L196,90 C208,96 208,112 202,132 C192,172 184,214 180,252 C176,282 124,282 120,252 Z';
-const FOOTLAT='M84,200 C82,222 92,232 110,232 L262,232 C274,232 276,220 266,214 L170,186 C150,178 138,170 132,166 L96,170 Z';
-function footDP(){return `<ellipse class="bd" cx="122" cy="64" rx="13" ry="18"/><ellipse class="bd" cx="147" cy="68" rx="9" ry="12"/><ellipse class="bd" cx="165" cy="75" rx="8" ry="11"/><ellipse class="bd" cx="181" cy="83" rx="7" ry="10"/><ellipse class="bd" cx="195" cy="94" rx="6.5" ry="9"/><path class="bd" d="${FOOTDP}"/><ellipse class="bd" cx="150" cy="238" rx="30" ry="20" opacity=".9"/><text class="t" x="150" y="242" text-anchor="middle" font-size="9">下腿</text>`;}
-function footLat(){return limb([[112,-20],[116,176]],46)+`<path class="bd" d="${FOOTLAT}"/><circle class="bd" cx="118" cy="190" r="7"/>`;}
-function footScene(v){
-  const p=v.pose;let s=`<rect class="ir" x="34" y="18" width="232" height="270" rx="4"/>`,f,c;
-  if(p==='dp'){s+=footDP();f=[90,40,128,240];c=[150,152];}
-  else if(p==='obl'){s+=`<g transform="translate(150 0) scale(0.76 1) translate(-150 0)">${footDP()}</g><path class="pad" d="M196,90 L226,96 L214,250 L186,250 Z"/><text class="ta" x="40" y="36">足を30–45°内旋</text>`;f=[98,40,112,240];c=[150,152];}
-  else if(p==='ankleAP'||p==='mortise'){const r=p==='mortise'?-16:0;s+=limb([[150,-20],[150,200]],56)+`<ellipse class="bd" cx="150" cy="240" rx="42" ry="34" transform="rotate(${r} 150 206)"/><circle class="bd" cx="${p==='mortise'?125:122}" cy="${p==='mortise'?207:204}" r="7"/><circle class="bd" cx="${p==='mortise'?177:180}" cy="${p==='mortise'?208:212}" r="7"/>`;
-    if(p==='mortise')s+=`<line class="refl" x1="104" y1="207" x2="198" y2="208"/><text class="ta" x="40" y="36">下肢15–20°内旋　内外果線 ∥ IR</text>`;else s+=`<text class="ta" x="40" y="36">足関節90°背屈・中間位</text>`;
+/* ---------- foot ---------- */
+const FOOTDP=[[120,252],[114,206],[108,164],[104,124],[106,96],[120,82],[150,86],[190,94],[204,108],[200,134],[190,172],[184,214],[180,252],[164,276],[136,276]];
+const TOES=[[122,64,13,18],[147,68,9,12],[165,75,8,11],[181,83,7,10],[195,94,6.5,9]];
+function footDPfig(){
+  let s=solid([...TOES.map(t=>ellP(...t)),smooth(FOOTDP)]);
+  const mtB=[[128,160],[142,158],[154,160],[166,164],[178,170]],mtH=[[122,92],[146,92],[164,98],[180,106],[194,116]];
+  s+='<g class="skel">'+solid([ellP(150,252,17,19),ellP(150,224,15,12),ellP(136,198,10,8),ellP(168,198,11,10),ellP(126,178,6,7),ellP(140,178,6,7),ellP(154,180,6,7),...mtB.map((b,i)=>bone(b,mtH[i],i?6:9,i?5:8)),...TOES.map((t,i)=>bone(add(mtH[i],[0,-6]),[t[0],t[1]-t[3]*.6],i?4:7,i?3:6))],'bones');
+  s+=solid([bone(mtB[2],add(mtB[2],[0,-16]),6)],'bones hl')+'</g>';
+  s+=`<path class="legx" d="${ellP(150,234,30,21)}" ${NS}/>`+txt(150,238,'下腿','t',.85,'middle');
+  return s;
+}
+const FOOTLAT=[[84,200],[86,224],[104,232],[180,232],[262,232],[274,224],[266,214],[220,200],[172,186],[146,176],[134,166],[100,168]];
+function footLatFig(hl){
+  let s=solid([taper([[112,-30],[114,80],[116,176]],[52,46,44]),smooth(FOOTLAT)]);
+  s+='<g class="skel">'+solid([bone([106,-30],[108,190],8,9),bone([118,-30],[120,178],20,24),smooth([[86,206],[104,194],[126,198],[128,214],[116,226],[92,226]]),ellP(124,190,14,9),ellP(148,198,8,9),ellP(168,204,9,10),...[0,1,2,3].map(i=>bone([178,204+i*3],[248,220+i*1.5],5,4)),bone([250,222],[268,224],4,3)],'bones');
+  if(hl==='calc')s+=solid([smooth([[86,206],[104,194],[126,198],[128,214],[116,226],[92,226]])],'bones hl');
+  if(hl==='talus')s+=solid([ellP(124,190,14,9)],'bones hl');
+  return s+'</g>';
+}
+function footScene(v,lab){
+  const p=v.pose;let s=`<rect class="table" x="0" y="0" width="300" height="310"/><rect class="ir" x="34" y="18" width="232" height="270" rx="4" ${NS}/>`,f,c;
+  if(p==='dp'){s+=footDPfig();f=[90,40,128,240];c=[150,152];}
+  else if(p==='obl'){s+=`<path class="pad" d="M196,90 L230,98 L216,252 L184,252 Z" ${NS}/><g transform="translate(150 0) scale(0.76 1) translate(-150 0)">${footDPfig()}</g>`+note('足を30–45°内旋（外側を補助具で支える）');f=[98,40,112,240];c=[150,152];}
+  else if(p==='ankleAP'||p==='mortise'){const r=p==='mortise'?-16:0;
+    s+=solid([taper([[150,-30],[150,100],[150,196]],[62,54,48]),ellP(150,240,42,34,r)]);
+    s+='<g class="skel">'+solid([bone([146,-30],[146,192],28,34),bone([178,-30],[180,214],9,11)],'bones')+solid([smooth([[132,198],[168,198],[170,214],[150,220],[130,214]])],'bones hl')+'</g>';
+    if(p==='mortise')s+=`<line class="refl" x1="104" y1="210" x2="198" y2="210" ${NS}/>`+note('下肢15–20°内旋　内外果を結ぶ線 ∥ IR');else s+=note('足関節90°背屈・下腿は中間位');
     f=[98,148,104,108];c=[150,207];}
   else if(p==='calcAx'){
-    s=`<rect class="ir" x="40" y="236" width="230" height="9" rx="2"/><text class="tb" x="44" y="262">IR</text>`+limb([[-20,198],[160,202]],44)+`<path class="bd" d="M150,226 C176,238 202,234 208,212 L216,74 C218,58 202,52 196,64 L172,176 C164,184 156,182 150,180 Z"/>`;
-    const T=[190,206],a=40/R2D,dir=[-Math.sin(a),Math.cos(a)],L=126,S=[T[0]-L*dir[0],T[1]-L*dir[1]],Le=(236-T[1])/dir[1],En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
-    s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(S[0])}" y2="${f1(S[1]+70)}"/><line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)"/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4"/>`;
-    s+=`<text class="tr" x="286" y="${f1(S[1]-10)}" text-anchor="end">CR 頭側40°</text><text class="ta" x="10" y="160">← 頭側</text><text class="ta" x="222" y="150">足関節最大背屈</text><text class="t" x="150" y="290" text-anchor="middle">側面から見た配置</text>`;
-    return {vb:[0,30,300,270],svg:s};
-  }
-  else {s+=footLat();if(p==='lat'){f=[70,146,214,102];c=[168,206];}else if(p==='ankleLat'){f=[62,120,118,118];c=[118,190];}else{f=[62,160,112,86];c=[104,208];}
-    s+=`<text class="ta" x="40" y="36">外側をIRに・足底面 ⊥ IR</text>`;}
-  s+=fld(v.field||f)+crMark(v.cr||c);
-  return {vb:[24,8,252,290],svg:s};
+    s=`<rect class="table" x="0" y="240" width="300" height="70"/><rect class="ir" x="40" y="236" width="230" height="10" rx="2" ${NS}/>${txt(44,262,'IR','tb')}`;
+    s+=solid([taper([[-30,198],[80,200],[160,202]],[50,46,44]),smooth([[150,226],[178,236],[204,232],[210,214],[216,74],[208,54],[196,62],[172,176],[156,182]])]);
+    s+='<g class="skel">'+solid([bone([-30,200],[150,200],22,26),ellP(170,198,10,13)],'bones')+solid([smooth([[176,208],[200,206],[208,220],[196,232],[176,230]])],'bones hl')+solid([...[0,1,2].map(i=>bone([186+i*3,186],[204+i*2,80],5,4))],'bones')+'</g>';
+    const T=[190,214],a=40/R2D,dir=[-Math.sin(a),Math.cos(a)],S=sub(T,mul(dir,130)),Le=(236-T[1])/dir[1],En=add(T,mul(dir,Le));
+    s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(S[0])}" y2="${f1(S[1]+80)}" ${NS}/><path class="beam" d="M${f1(S[0])},${f1(S[1])} L${f1(En[0]-26)},${f1(En[1])} L${f1(En[0]+26)},${f1(En[1])}Z"/><line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahm)" ${NS}/><circle class="dot" cx="${T[0]}" cy="${T[1]}" r="4.5"/>`;
+    s+=txt(294,S[1]-10,'CR 頭側40°','tr',1,'end')+txt(10,170,'← 頭側','ta')+txt(222,150,'足関節最大背屈','ta')+txt(150,300,'側面から見た配置（踵骨を強調）','t',1,'middle');
+    return {vb:[0,30,300,276],svg:s};}
+  else {s+=footLatFig(p==='calcLat'?'calc':p==='ankleLat'?'talus':'');if(p==='lat'){f=[70,146,214,102];c=[168,206];}else if(p==='ankleLat'){f=[62,120,118,118];c=[118,190];}else{f=[62,160,112,86];c=[104,208];}
+    s+=note('外側をIRに・足底面 ⊥ IR');}
+  s+=fld(v.field||f)+crMark(v.cr||c)+callout(v.cr||c,lab,[24,8,252,290],1);
+  return {vb:[24,8,252,292],svg:s};
 }
-function mainSVG(v){
-  const fn={front:v=>bodyScene(v,0),side:v=>bodyScene(v,1),headLat,headFront,hand:handScene,arm:armScene,leg:legScene,foot:footScene}[v.t];
+function crLabel(e){if(!e)return'';const segs=e.cr.split('。');let t=segs[segs.length-1]||segs[0];t=t.replace(/に入射$/,'').replace(/^(IRに垂直|水平)$/,'');return 'CR：'+t;}
+function mainSVG(v,e){
+  const lab=crLabel(e);NOTE='';
+  const fn={front:v=>bodyScene(v,0,lab),side:v=>bodyScene(v,1,lab),headLat:v=>headLat(v,lab),headFront:v=>headFront(v,lab),hand:v=>handScene(v,lab),arm:v=>armScene(v,lab),leg:v=>legScene(v,lab),foot:v=>footScene(v,lab)}[v.t];
   const r=fn(v);return `<svg viewBox="${r.vb.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ポジショニング図">${arrowDefs('ahm')}${r.svg}</svg>`;
 }
 
-/* geometry strip */
+/* ---------- geometry (tube – patient – IR) ---------- */
+const GEO_ORIENT={'skull-lat':'lat','cs-lat':'lat','chest-lat':'lat','shoulder-y':'lat','cs-ap':'ap','cs-obl':'ap','abd-erect':'ap','shoulder-ap':'ap','clavicle':'ap','humerus-ap':'ap'};
 function geoSVG(g,ex){
   const a=g.a||0,t=a/R2D;const lab={cranial:'頭側',caudal:'尾側',prox:'近位側'}[g.d]||'';
-  const grid=/^あり/.test(ex.grid);let s='',T,dir,end;
+  const grid=/^あり/.test(ex.grid);let s='',T,dir,irPlane,irLab;
+  const sid=ex.sid.replace(/（.*?）/,'');
   if(g.b==='v'){
-    s+=`<rect class="tbl" x="14" y="114" width="296" height="6" rx="2"/><line class="ref" x1="0" y1="146" x2="320" y2="146" stroke-dasharray="0"/>`;
-    if(g.p==='ext'){s+=`<rect class="ir" x="104" y="104" width="112" height="9" rx="2"/><rect class="bd" x="122" y="86" width="76" height="18" rx="9"/><text class="tb" x="222" y="112">IR</text>`;T=[160,95];end=104;}
-    else{const lat=g.p==='lat';const y0=grid?(lat?78:88):(lat?70:80),h=lat?36:26,yb=y0+h;
-      s+=`<rect class="bd" x="52" y="${y0}" width="236" height="${h}" rx="12"/><circle class="bd" cx="38" cy="${y0+h/2}" r="12"/>`;
-      if(grid){s+=`<rect class="ir" x="104" y="124" width="112" height="9" rx="2"/><text class="t" x="222" y="132">IR（ブッキー）</text>`;end=124;}
-      else{s+=`<rect class="ir" x="104" y="${yb}" width="112" height="${114-yb}" rx="2"/><text class="t" x="222" y="${yb+8}">IR</text>`;end=yb;}
-      T=[160,y0+h/2];}
-    s+=`<text class="t" x="16" y="140">← 頭側${g.p==='ext'?'（近位側）':''}</text>`;
-    const sg=(g.d==='caudal')?1:-1;dir=[sg*Math.sin(t),Math.cos(t)];
+    s+=`<line class="floor" x1="0" y1="186" x2="340" y2="186" ${NS}/><rect class="tslab" x="20" y="132" width="300" height="9" rx="2"/><rect class="tleg" x="60" y="141" width="8" height="45"/><rect class="tleg" x="272" y="141" width="8" height="45"/>`;
+    if(g.p==='ext'){
+      s+=`<rect class="ir" x="102" y="122" width="116" height="10" rx="2" ${NS}/>`+solid([taper([[40,108],[110,112],[170,114]],[22,20,17]),taper([[170,114],[196,116],[220,118]],[16,14,9])]);
+      T=[180,113];irPlane=122;irLab='IR（台上に直接）';
+    } else {
+      const lat=g.p==='lat';
+      if(grid){s+=`<rect class="tray" x="96" y="141" width="128" height="15" rx="2" ${NS}/><rect class="ir" x="104" y="144" width="112" height="9" rx="2" ${NS}/>`;irPlane=144;irLab='IR（ブッキー）';}
+      else{irPlane=124;s+=`<rect class="ir" x="104" y="124" width="112" height="8" rx="2" ${NS}/>`;irLab='IR（背部に挿入）';}
+      const top=grid?132:124;const vy=ex.v.cr?ex.v.cr[1]:(ex.r==='head'?30:92);
+      if(lat){const sx=0.62,ty=top+92*sx;s+=`<g transform="translate(50 ${f1(ty)}) rotate(-90) scale(${sx} 0.8)">${figFront({arms:'down',noskel:1})}</g>`;T=[50+0.8*vy,ty-150*sx];}
+      else{const sc=0.8,ty=top+125*sc;s+=`<g transform="translate(50 ${f1(ty)}) rotate(-90) scale(${sc})">${figSide({arms:'down',noskel:1})}</g>`;T=[50+sc*vy,ty-150*sc];}
+    }
+    s+=txt(26,204,'← 頭側'+(g.p==='ext'?'（近位側）':''),'t');
+    const sg=g.d==='caudal'?1:-1;dir=[sg*Math.sin(t),Math.cos(t)];
+  } else if(g.p==='decub'){
+    s+=`<line class="floor" x1="0" y1="186" x2="340" y2="186" ${NS}/><rect class="tslab" x="150" y="150" width="130" height="9" rx="2"/><rect class="bucky" x="290" y="40" width="16" height="146" rx="2"/><rect class="ir" x="284" y="62" width="9" height="88" rx="2" ${NS}/>`;
+    s+=solid([ellP(232,120,26,30)])+'<g class="skel">'+solid([ellP(236,128,6,6)],'bones')+`<path class="rib" d="${ellP(232,118,19,23)}" fill="none"/></g>`+txt(160,182,'足側から見た断面','t');
+    T=[232,118];irPlane=284;irLab='IR';dir=[1,0];
   } else {
-    s+=`<line class="ref" x1="0" y1="144" x2="320" y2="144" stroke-dasharray="0"/>`;
-    if(g.p==='decub'){s+=`<rect class="tbl" x="196" y="128" width="84" height="6" rx="2"/><ellipse class="bd" cx="238" cy="100" rx="22" ry="28"/><rect class="ir" x="270" y="44" width="9" height="84" rx="2"/><text class="tb" x="284" y="56">IR</text><text class="t" x="196" y="22">足側から見た図</text>`;T=[238,100];end=270;}
-    else{s+=`<rect class="ir" x="288" y="14" width="9" height="122" rx="2"/><text class="tb" x="286" y="10" text-anchor="end">IR</text><rect class="bd" x="238" y="40" width="34" height="100" rx="13"/><circle class="bd" cx="255" cy="27" r="12"/><text class="t" x="304" y="70" writing-mode="tb">${g.p==='sit'?'座位':'立位'}</text>`;T=[255,g.ty||76];end=288;}
-    s+=`<text class="t" x="196" y="140">↑ 頭側</text>`;
-    const sg=(g.d==='caudal')?1:-1;dir=[Math.cos(t),sg*Math.sin(t)];
+    const o=GEO_ORIENT[ex.id]||'pa',sc=0.5;
+    s+=`<line class="floor" x1="0" y1="226" x2="340" y2="226" ${NS}/><rect class="bucky" x="296" y="34" width="18" height="192" rx="3"/><rect class="ir" x="290" y="44" width="9" height="150" rx="2" ${NS}/>`;
+    const ty=226-292*sc;let tx,cx;
+    if(o==='pa'){tx=286-176*sc;s+=`<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${sc})">${figSide({arms:'down',noskel:1})}</g>`;cx=tx+152*sc;}
+    else if(o==='ap'){tx=286+126*sc;s+=`<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${-sc} ${sc})">${figSide({arms:'down',noskel:1})}</g>`;cx=tx-152*sc;}
+    else{tx=286-208*sc;s+=`<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${sc})">${figFront({arms:'down',noskel:1})}</g>`;cx=tx+150*sc;}
+    const vy=(ex.r==='head')?28:(ex.v.cr?ex.v.cr[1]:92);T=[cx,ty+vy*sc];irPlane=290;irLab='IR（立位撮影台）';
+    s+=txt(250,238,'↑ 頭側','t');
+    const sg=g.d==='caudal'?1:-1;dir=[Math.cos(t),sg*Math.sin(t)];
   }
-  const L=g.b==='v'?(T[1]-28)/dir[1]:(T[0]-40)/dir[0];
-  const S=[T[0]-L*dir[0],T[1]-L*dir[1]];
-  const Le=g.b==='v'?(end-T[1])/dir[1]:(end-T[0])/dir[0];const En=[T[0]+Le*dir[0],T[1]+Le*dir[1]];
+  const vbeam=g.b==='v';
+  let L=vbeam?(T[1]-34)/dir[1]:(T[0]-44)/dir[0];
+  if(!vbeam&&Math.abs(dir[1])>1e-3)L=Math.min(L,dir[1]>0?(T[1]-14)/dir[1]:(176-T[1])/-dir[1]);
+  if(vbeam&&Math.abs(dir[0])>1e-3)L=Math.min(L,dir[0]>0?(T[0]-36)/dir[0]:(300-T[0])/-dir[0]);
+  const F=sub(T,mul(dir,L));
+  const Le=vbeam?(irPlane-T[1])/dir[1]:(irPlane-T[0])/dir[0];const En=add(T,mul(dir,Le));
+  const hw=g.p==='ext'?22:30;
+  const E1=vbeam?[En[0]-hw,En[1]]:[En[0],En[1]-hw],E2=vbeam?[En[0]+hw,En[1]]:[En[0],En[1]+hw];
+  s+=`<path class="beam" d="M${f1(F[0])},${f1(F[1])} L${f1(E1[0])},${f1(E1[1])} L${f1(E2[0])},${f1(E2[1])}Z"/>`;
+  if(a){const base=vbeam?[F[0],F[1]+62]:[F[0]+62,F[1]];s+=`<line class="ref" x1="${f1(F[0])}" y1="${f1(F[1])}" x2="${f1(base[0])}" y2="${f1(base[1])}" ${NS}/>`;
+    const r=40,b0=Math.atan2(base[1]-F[1],base[0]-F[0]),b1=Math.atan2(dir[1],dir[0]);const p0=add(F,[r*Math.cos(b0),r*Math.sin(b0)]),p1=add(F,[r*Math.cos(b1),r*Math.sin(b1)]);
+    const sweep=((b1-b0+2*Math.PI)%(2*Math.PI))<Math.PI?1:0;s+=`<path class="arc" d="M${f1(p0[0])},${f1(p0[1])} A${r},${r} 0 0 ${sweep} ${f1(p1[0])},${f1(p1[1])}" ${NS}/>`;
+    const bm=(b0+b1)/2,lp=add(F,[(r+12)*Math.cos(bm),(r+12)*Math.sin(bm)]);s+=txt(lp[0],lp[1]+4,a+'°','tr',1,'middle');}
+  s+=`<line class="ray" x1="${f1(F[0])}" y1="${f1(F[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahg)" ${NS}/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="3.5"/>`;
   const ang=Math.atan2(dir[1],dir[0])*R2D-90;
-  if(a){const base=g.b==='v'?[S[0],S[1]+60]:[S[0]+60,S[1]];s+=`<line class="ref" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(base[0])}" y2="${f1(base[1])}"/>`;}
-  s+=`<line class="ray" x1="${f1(S[0])}" y1="${f1(S[1])}" x2="${f1(T[0])}" y2="${f1(T[1])}"/><line class="rayd" x1="${f1(T[0])}" y1="${f1(T[1])}" x2="${f1(En[0])}" y2="${f1(En[1])}" marker-end="url(#ahg)"/><circle class="dot" cx="${f1(T[0])}" cy="${f1(T[1])}" r="3.5"/>`;
-  s+=`<g transform="translate(${f1(S[0])} ${f1(S[1])}) rotate(${f1(ang)})"><rect class="tube" x="-20" y="-24" width="40" height="18" rx="5"/><path class="tube" d="M-8,-6 L8,-6 L11,2 L-11,2 Z"/></g>`;
-  const crTxt=a?`CR ${lab}${a}°`:'CR 垂直入射';
-  if(g.b==='v')s+=`<text class="tr" x="${f1(S[0]+(dir[0]<0?26:-26))}" y="22" text-anchor="${dir[0]<0?'start':'end'}">${crTxt}</text>`;
-  else s+=`<text class="tr" x="8" y="${f1(Math.max(14,S[1]-30))}">${crTxt}</text>`;
-  s+=`<text class="tb" x="${g.b==='v'?316:8}" y="${g.b==='v'?14:140}" text-anchor="${g.b==='v'?'end':'start'}">SID ${ex.sid.replace(/（.*?）/,'')}</text>`;
-  return `<svg viewBox="0 0 320 150" role="img" aria-label="X線管・被写体・受像器の位置関係">${arrowDefs('ahg')}${s}</svg>`;
+  s+=`<g transform="translate(${f1(F[0])} ${f1(F[1])}) rotate(${f1(ang)})"><rect class="tube" x="-26" y="-30" width="52" height="22" rx="8" ${NS}/><rect class="coll" x="-11" y="-8" width="22" height="9" rx="1.5" ${NS}/><circle class="focal" cx="0" cy="-19" r="2.5"/></g>`;
+  // SID dimension
+  if(vbeam){const x=330;s+=`<line class="dim" x1="${x}" y1="${f1(F[1]-19)}" x2="${x}" y2="${f1(irPlane)}" marker-start="url(#ahgd)" marker-end="url(#ahgd)" ${NS}/>`+txt(x-6,(F[1]+irPlane)/2,'SID '+sid,'tb',1,'end');}
+  else{const y=10;s+=`<line class="dim" x1="${f1(F[0]-19)}" y1="${y}" x2="${f1(irPlane)}" y2="${y}" marker-start="url(#ahgd)" marker-end="url(#ahgd)" ${NS}/>`+txt((F[0]+irPlane)/2,y+16,'SID '+sid,'tb',1,'middle');}
+  s+=txt(vbeam?(dir[0]<0?F[0]+34:F[0]-34):F[0]-6,vbeam?F[1]-4:F[1]+40,a?`CR ${lab}${a}°`:'CR 垂直',  'tr',1,vbeam?(dir[0]<0?'start':'end'):'start');
+  s+=txt(vbeam?220:(g.p==='decub'?240:300),vbeam?(irPlane===144?170:irPlane+22):(g.p==='decub'?172:214),irLab,'t',1,vbeam?'start':'end');
+  return `<svg viewBox="0 0 340 244" role="img" aria-label="X線管・被写体・受像器の位置関係">${arrowDefs('ahg')}${s}</svg>`;
 }
 
 /* ===================== UI ===================== */
@@ -732,7 +925,7 @@ function renderDetail(){
   <div class="title"><div class="crumb"><span class="rg">${REG[e.r]}</span><span class="en">${esc(e.en)}</span></div><h1>${esc(e.n)}</h1><p class="use">適応：${esc(e.use)}</p></div>
   <div class="specs">${spec('受像器（IR）',e.ir,1)}${spec('SID',e.sid)}${spec('グリッド',e.grid,1)}${spec('管電圧 kV',e.kv)}${spec('mAs',e.mas)}${spec('呼吸',e.br,1)}</div>
   <div class="figs${geo?'':' solo'}">
-    <figure class="figmain"><div class="figtitle">ポジショニング図${e.v.cap?'　<span class="ta" style="color:var(--accent)">'+esc(e.v.cap)+'</span>':''}</div>${mainSVG(e.v)}<figcaption><span class="lg"><span class="sw f"></span>照射野</span><span class="lg"><span class="sw r"></span>中心線・入射点（＋）</span><span class="lg"><span class="sw i"></span>受像器</span></figcaption></figure>
+    <figure class="figmain">${(()=>{const sv=mainSVG(e.v,e);const c=[e.v.cap,NOTE].filter(Boolean).join('／');return `<div class="figtitle">ポジショニング図${c?'<span class="pose">'+esc(c)+'</span>':''}</div>${sv}`;})()}<figcaption><span class="lg"><span class="sw f"></span>照射野</span><span class="lg"><span class="sw r"></span>中心線・入射点（＋）</span><span class="lg"><span class="sw i"></span>受像器</span></figcaption></figure>
     ${geo?`<figure><div class="figtitle">X線管・被写体・受像器の位置関係</div>${geo}<figcaption>模式図（側方から見た配置）。距離は実寸比ではありません。</figcaption></figure>`:''}
   </div>
   <div class="cols">
